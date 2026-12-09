@@ -20,6 +20,20 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
+## Password reset setup
+
+Password reset emails are sent by Supabase and need this setup in the Supabase dashboard:
+
+1. **Email template:** in the "Reset Password" template, point the link at:
+
+   ```
+   {{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}
+   ```
+
+   Don't use the default `{{ .ConfirmationURL }}`. It only works in the browser that requested the reset, and `/reset-password` doesn't support it.
+2. **Site URL:** set it to the address of this app, without a trailing slash. Each Supabase project has one Site URL, so local and production need separate projects, or a temporary Site URL change while testing.
+3. **Custom SMTP:** configure it before launch. Supabase's built-in mailer is heavily rate-limited and meant for testing.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

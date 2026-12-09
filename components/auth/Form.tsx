@@ -206,12 +206,14 @@ export const AuthForm = () => {
               <label htmlFor="password">
                 Password <span className="text-red-500">*</span>
               </label>
-              <Link
-                href="/forgot-password"
-                className={`text-xs text-blue-600 hover:text-blue-900`}
-              >
-                Forgot Password?
-              </Link>
+              {isLogin && (
+                <Link
+                  href="/forgot-password"
+                  className={`text-xs text-blue-600 hover:text-blue-900`}
+                >
+                  Forgot Password?
+                </Link>
+              )}
             </div>
             <Input
               onInput={(e: FormEvent<HTMLInputElement>) =>

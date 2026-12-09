@@ -42,3 +42,13 @@ export interface VerifyMailModal {
     isModalOpen: boolean;
     email: string;
 }
+
+export interface PasswordResetPanelProps {
+    title: string;
+    description: string;
+    children: React.ReactNode;
+}
+
+export interface ResetPasswordFormProps {
+    tokenHash: string;
+}

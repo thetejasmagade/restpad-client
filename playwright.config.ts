@@ -1,0 +1,44 @@
+import { defineConfig, devices } from "@playwright/test";
+import { APP_URL, FAKE_SUPABASE_URL } from "./e2e/urls";
+
+export default defineConfig({
+  testDir: "./e2e",
+  globalSetup: "./e2e/warm-up.ts",
+  // Every test resets the one fake Supabase, so they can't overlap.
+  workers: 1,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  forbidOnly: !!process.env.CI,
+  reporter: [["list"], ["html", { open: "never" }]],
+  use: {
+    baseURL: APP_URL,
+    trace: "retain-on-failure",
+  },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: [
+    {
+      command: "node e2e/fake-supabase.mjs",
+      url: `${FAKE_SUPABASE_URL}/__test__/health`,
+      env: { PORT: new URL(FAKE_SUPABASE_URL).port },
+      reuseExistingServer: false,
+    },
+    {
+      command: `node node_modules/next/dist/bin/next dev -H 127.0.0.1 -p ${
+        new URL(APP_URL).port
+      }`,
+      url: `${APP_URL}/forgot-password`,
+      timeout: 180_000,
+      reuseExistingServer: false,
+      // These override .env, so the tests never reach a real service.
+      env: {
+        NEXT_PUBLIC_SUPABASE_URL: FAKE_SUPABASE_URL,
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: "fake-anon-key",
+        NEXT_PUBLIC_SERVER_API_URL: `${FAKE_SUPABASE_URL}/go-service/`,
+        // Sharing .next with a developer's server would mix code compiled for
+        // the fake with code compiled for the real project.
+        NEXT_DIST_DIR: ".next-e2e",
+        NEXT_TELEMETRY_DISABLED: "1",
+      },
+    },
+  ],
+});
