@@ -1,21 +1,10 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import { test, expect, open } from "./fixtures";
 
 const EMAIL = "ada@example.com";
 const OLD_PASSWORD = "old-password-1";
 const NEW_PASSWORD = "new-password-2";
 const UNREACHABLE = "Couldn't reach the server. Please try again.";
-
-/** Opens a page and waits for React, which ignores anything typed before it. */
-const open = async (page: Page, path: string) => {
-  await page.goto(path);
-  await page.waitForFunction(() => {
-    const link = document.querySelector("main a");
-    return (
-      !!link && Object.keys(link).some((key) => key.startsWith("__reactProps"))
-    );
-  });
-};
 
 const heading = (page: Page, name: string) =>
   page.getByRole("heading", { name, exact: true });
