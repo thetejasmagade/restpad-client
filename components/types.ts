@@ -1,11 +1,26 @@
+export type SampleValue = string | number | boolean | null;
+
 export interface Field {
     id: string;
     name: string;
     type: string;
-    value: string;
+    /** This column's value in each sample record, in record order. */
+    samples: SampleValue[];
 }
 
 export type Fields = Array<Field>;
+
+export interface FieldErrors {
+    name?: string;
+    type?: string;
+}
+
+/** Valid columns and their sample records, ready to send to the service. */
+export interface MockApiDraft {
+    columns: { title: string; type: string }[];
+    /** Keyed by snake_case key, without an id. */
+    records: Record<string, SampleValue>[];
+}
 
 export enum ValueTypes {
     Name = "NAME",
@@ -15,6 +30,8 @@ export enum ValueTypes {
 
 export interface ApiGeneratorComponentProps {
     fields: Fields;
+    /** In the same order as fields. */
+    errors?: FieldErrors[];
     fieldHandlerFn?(handlerType: ValueTypes, value: string, id?: string): void;
 }
 
