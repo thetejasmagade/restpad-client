@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-import { faker } from "@faker-js/faker";
 import {
   ColumnDef,
   getCoreRowModel,
@@ -16,64 +14,37 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ApiGeneratorComponentProps } from "../types";
-import { useEffect } from "react";
+import { ApiGeneratorComponentProps, SampleValue } from "../types";
+import { SAMPLE_RECORD_COUNT } from "@/utils/mockApiColumns";
+import { useMemo } from "react";
 
-export type Payment = {
-  id: number;
-  amount: number;
-  status: "pending" | "processing" | "success" | "failed";
-  email: string;
-};
+type PreviewRow = { [columnId: string]: SampleValue };
 
 export const DataPreviewTable = (props: ApiGeneratorComponentProps) => {
-  const [columns, setColumns] = React.useState<ColumnDef<Payment>[]>([]);
-  const [data, setData] = React.useState<any>([]);
-
-  useEffect(() => {
-    const res = props.fields.map((column) => {
-      return {
-        accessorKey: column.id,
-        header: column.name.toLocaleUpperCase(),
-        cell: ({ row }: any) => (
-          <div className={`${column.type == 'string' ? 'capitalize' :  ''} truncate overflow-hidden whitespace-nowrap`}>
-            {row.getValue(column.id)}
-          </div>
-        ),
-      };
-    });
+  const columns = useMemo(() => {
+    const res: ColumnDef<PreviewRow>[] = props.fields.map((column) => ({
+      accessorKey: column.id,
+      header: column.name.toLocaleUpperCase(),
+      // React renders nothing for a bare false.
+      cell: ({ row }) => String(row.getValue(column.id) ?? ""),
+    }));
 
     // Add static ID column at the beginning
-    res.unshift({
-      accessorKey: "id",
-      header: "ID",
-      cell: ({ row }) => (
-        <div className="capitalize truncate overflow-hidden whitespace-nowrap">
-          {row.getValue("id")}
-        </div>
-      ),
-    });
-
-    // Generate dummy data
-    let tempDataArray: any = [];
-    for (let i = 1; i <= 20; i++) {
-      let tempData: any = { id: i };
-      props.fields.forEach((field) => {
-        console.log(field)
-        if (field.type == 'boolean') {
-          tempData[field.id] = String(faker.datatype.boolean());
-        } else if (field.type == 'number') {
-          tempData[field.id] = faker.finance.amount();
-        } else {
-          tempData[field.id] = faker.person.fullName();
-        }
-      });
-      tempDataArray.push(tempData);
-    }
-
-    setData(tempDataArray);
-    setColumns(res);
+    res.unshift({ accessorKey: "id", header: "ID" });
+    return res;
   }, [props.fields]);
+
+  const data = useMemo(
+    () =>
+      Array.from({ length: SAMPLE_RECORD_COUNT }, (_, i) => {
+        const row: PreviewRow = { id: i + 1 };
+        props.fields.forEach((field) => {
+          row[field.id] = field.samples[i];
+        });
+        return row;
+      }),
+    [props.fields]
+  );
 
   const table = useReactTable({
     data,

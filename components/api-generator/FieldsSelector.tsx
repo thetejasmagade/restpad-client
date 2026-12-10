@@ -34,6 +34,13 @@ const columnTypes = [
   },
 ];
 
+const FieldError = (props: { id: string; message?: string }) =>
+  props.message ? (
+    <p id={props.id} className="mt-1 max-w-[200px] text-xs text-red-600">
+      {props.message}
+    </p>
+  ) : null;
+
 export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
   // Create an array to manage open/close state for each dropdown
   const [openStates, setOpenStates] = useState<Array<boolean>>(
@@ -49,8 +56,9 @@ export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
   return (
     <>
       {props.fields.map((el, i) => {
+        const errors = props.errors?.[i] ?? {};
         return (
-          <div key={i} className="flex items-center justify-center md:justify-start gap-2 md:gap-3 mb-2">
+          <div key={el.id} role="group" aria-label={`Column ${i + 1}`} className="flex items-start justify-center md:justify-start gap-2 md:gap-3 mb-2">
             <div>
               <label htmlFor={i+'_input'} className="block text-sm text-gray-600 mb-1">
                 Column Title
@@ -61,6 +69,8 @@ export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
                 className="border-2 font-medium w-[100%] md:w-auto"
                 placeholder={'Column ' + (i+1)}
                 value={el.name}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? i+'_input_error' : undefined}
                 onChange={(e) => {
                   props.fieldHandlerFn
                     ? props.fieldHandlerFn(
@@ -71,6 +81,7 @@ export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
                     : "";
                 }}
               />
+              <FieldError id={i+'_input_error'} message={errors.name} />
             </div>
             <div>
               <label htmlFor={i+'_dropdown'} className="block text-sm text-gray-600 mb-1">
@@ -88,6 +99,8 @@ export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
                     role="combobox"
                     aria-expanded={openStates[i]}
                     id={i+'_dropdown'}
+                    aria-invalid={!!errors.type}
+                    aria-describedby={errors.type ? i+'_dropdown_error' : undefined}
                     className="border-2 w-[180px] md:w-[200px] justify-between"
                   >
                     {el.type
@@ -134,12 +147,14 @@ export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
                   </Command>
                 </PopoverContent>
               </Popover>
+              <FieldError id={i+'_dropdown_error'} message={errors.type} />
             </div>
-            <div className="mt-5">
-              <Trash2
-                color="#C74438"
-                size={20}
-                className="cursor-pointer"
+            <div className="mt-8">
+              <button
+                type="button"
+                aria-label={`Remove column ${i + 1}`}
+                className="block disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={props.fields.length === 1}
                 onClick={() =>
                   props.fieldHandlerFn
                     ? props.fieldHandlerFn(
@@ -149,7 +164,9 @@ export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
                       )
                     : ""
                 }
-              />
+              >
+                <Trash2 color="#C74438" size={20} />
+              </button>
             </div>
           </div>
         );
