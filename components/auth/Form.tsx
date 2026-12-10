@@ -1,6 +1,6 @@
 "use client";
 import { useState, FormEvent, useEffect, useMemo } from "react";
-import { User } from "@supabase/auth-helpers-nextjs";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/utils/supabaseClient";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
