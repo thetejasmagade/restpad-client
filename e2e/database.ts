@@ -82,5 +82,11 @@ export const emptyDatabase = () =>
     END $$;
   `);
 
+/** Every saved user. Nothing in the app or the service shows them all. */
+export const readUsers = (): Record<string, unknown>[] =>
+  JSON.parse(
+    runSql("COPY (SELECT coalesce(jsonb_agg(u), '[]') FROM users u) TO STDOUT")
+  );
+
 export const removeDatabase = () =>
   docker(["rm", "--force", "--volumes", CONTAINER]);
