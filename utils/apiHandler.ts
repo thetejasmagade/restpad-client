@@ -49,25 +49,28 @@ export const useApiHandler = async (url: string, options = {}, dependencies = []
     return { data, loading, error };
 };
 
+/** Rejects with a message that can be shown to the user: the service's own
+ * whenever it sent one. */
 export const apiHandler = async (url: string, options = {}) => {
-    try {
-        const session = await supabase.auth.getSession();
+    const session = await supabase.auth.getSession();
 
-        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_API_URL + url}`, {
+    let response: Response;
+    try {
+        response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_API_URL + url}`, {
             headers: {
                 Authorization: "Bearer " + session.data.session?.access_token,
                 "Content-Type": "application/json",
             },
             ...options,
         });
-
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-
-        return await response.json();
-    } catch (error: any) {
-        throw new Error(error.message);
+    } catch {
+        throw new Error("Couldn't reach the server. Please try again.");
     }
-};
 
+    // Anything between here and the service may answer with something else.
+    const body = await response.json().catch(() => null);
+    if (!response.ok || !body) {
+        throw new Error(body?.message || "Something went wrong. Please try again.");
+    }
+    return body;
+};

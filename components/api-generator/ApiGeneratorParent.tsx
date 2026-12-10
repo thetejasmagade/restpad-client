@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState, MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Plus, Sparkles } from "lucide-react";
 import { Button } from "../ui/button";
 import { Field, MockApiDraft } from "../types";
 import * as Types from "@/components/types";
 import { FieldsSelector } from "@/components/api-generator/FieldsSelector";
+import { GenerateDialog } from "@/components/mock-apis/GenerateDialog";
 import { DataPreviewTable } from "@/components/base/DataPreviewTable";
 import {
   MAX_COLUMNS,
@@ -33,6 +34,8 @@ export const ApiGeneratorParent = () => {
 
   // Set once Generate API finds nothing wrong. The generate popup opens on it.
   const [draft, setDraft] = useState<MockApiDraft | null>(null);
+  // There are two Generate API buttons, one for each screen size.
+  const pressedButton = useRef<HTMLButtonElement | null>(null);
 
   const isFull = fields.length >= MAX_COLUMNS;
   const errors = validateColumns(fields);
@@ -40,7 +43,7 @@ export const ApiGeneratorParent = () => {
     checkedIds.includes(field.id) ? errors[i] : {}
   );
 
-  const generateHandler = () => {
+  const generateHandler = (e: MouseEvent<HTMLButtonElement>) => {
     const firstInvalid = errors.findIndex((error) => error.name || error.type);
     if (firstInvalid !== -1) {
       // Render the messages first, so that focusing the control announces them.
@@ -50,6 +53,7 @@ export const ApiGeneratorParent = () => {
       return;
     }
     setCheckedIds([]);
+    pressedButton.current = e.currentTarget;
     setDraft(toMockApiDraft(fields));
   };
 
@@ -165,6 +169,13 @@ export const ApiGeneratorParent = () => {
           <DataPreviewTable fields={fields} />
         </div>
       </div>
+      {draft && (
+        <GenerateDialog
+          draft={draft}
+          onClose={() => setDraft(null)}
+          onClosed={() => pressedButton.current?.focus()}
+        />
+      )}
     </div>
   );
 };

@@ -1,56 +1,18 @@
-import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import {
+  addColumn,
+  chooseType,
+  column,
+  generate,
+  previewValues,
+} from "./api-builder";
+import { test, expect, signIn } from "./fixtures";
 
 const EMAIL = "ada@example.com";
 const PASSWORD = "old-password-1";
 
-/** One column's controls, counted from 1. */
-const column = (page: Page, position: number) => {
-  const group = page.getByRole("group", {
-    name: `Column ${position}`,
-    exact: true,
-  });
-  return {
-    group,
-    title: group.getByLabel("Column Title"),
-    datatype: group.getByLabel("Datatype"),
-    remove: group.getByRole("button", { name: `Remove column ${position}` }),
-  };
-};
-
-const chooseType = async (page: Page, position: number, type: string) => {
-  await column(page, position).datatype.click();
-  await page.getByRole("option", { name: type }).click();
-  await expect(page.getByRole("option")).toHaveCount(0);
-};
-
-const addColumn = (page: Page) =>
-  page.getByRole("button", { name: "Add New Column" }).click();
-
-const generate = (page: Page) =>
-  page.getByRole("button", { name: "Generate API" }).click();
-
-/** The preview's sample values for one column, top to bottom. */
-const previewValues = (page: Page, position: number) =>
-  page
-    .getByRole("table")
-    .locator(`tbody tr td:nth-child(${position + 1})`)
-    .allInnerTexts();
-
 test.beforeEach(async ({ page, supabase }) => {
   await supabase.createAccount(EMAIL, PASSWORD);
-  await page.goto("/auth");
-  // React ignores anything typed before it has loaded.
-  await page.waitForFunction(() => {
-    const link = document.querySelector("main a");
-    return (
-      !!link && Object.keys(link).some((key) => key.startsWith("__reactProps"))
-    );
-  });
-  await page.getByLabel("Email").fill(EMAIL);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).toHaveURL("/app");
+  await signIn(page, EMAIL, PASSWORD);
   await page.goto("/app/api-builder");
   await expect(page.getByRole("table")).toBeVisible();
 });

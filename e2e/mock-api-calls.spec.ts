@@ -1,11 +1,6 @@
+import type { MockApi } from "@/components/types";
 import { test, expect } from "./fixtures";
-import {
-  call,
-  createMockApi,
-  loginToken,
-  PEOPLE,
-  type MockApi,
-} from "./mock-apis";
+import { call, createMockApi, loginToken, PEOPLE } from "./mock-apis";
 
 const PASSWORD = "old-password-1";
 const ADA = { id: 1, first_name: "Ada", age: 36, is_admin: true };

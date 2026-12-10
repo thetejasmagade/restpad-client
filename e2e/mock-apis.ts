@@ -1,17 +1,7 @@
-import type { SampleValue } from "@/components/types";
+import type { MockApi, SampleValue } from "@/components/types";
 import { FAKE_SUPABASE_URL, SERVICE_URL } from "./urls";
 
 type Values = Record<string, SampleValue>;
-
-export interface MockApi {
-  id: string;
-  name: string;
-  api_key: string;
-  allowed_domains: string[];
-  columns: { title: string; key: string; type: string }[];
-  record_count: number;
-  created_at: string;
-}
 
 interface CallOptions {
   token?: string;

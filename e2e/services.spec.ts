@@ -1,0 +1,213 @@
+import type { Page } from "@playwright/test";
+import { test, expect, signIn } from "./fixtures";
+import { call, createMockApi, loginToken, MOCK_APIS } from "./mock-apis";
+import { SERVICE_URL } from "./urls";
+
+const EMAIL = "ada@example.com";
+const PASSWORD = "old-password-1";
+
+/** One Mock API on the Services page. */
+const card = (page: Page, name: string) =>
+  page.getByRole("article", { name, exact: true });
+
+let token: string;
+
+test.beforeEach(async ({ page, supabase }) => {
+  await supabase.createAccount(EMAIL, PASSWORD);
+  token = await loginToken(EMAIL, PASSWORD);
+  await signIn(page, EMAIL, PASSWORD);
+});
+
+test("an owner with no Mock APIs is sent to the API Builder", async ({
+  page,
+}) => {
+  await page.goto("/app/services");
+  await expect(page.getByText("You don't have any Mock APIs yet.")).toBeVisible();
+  await page
+    .getByRole("link", { name: "Generate one in the API Builder" })
+    .click();
+  await expect(page).toHaveURL("/app/api-builder");
+});
+
+test("lists the owner's Mock APIs, newest first", async ({ page }) => {
+  await createMockApi(token, { name: "Older" });
+  const newer = await createMockApi(token, {
+    name: "Newer",
+    allowed_domains: ["example.com", "localhost:3000"],
+  });
+
+  await page.goto("/app/services");
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(page.getByRole("article").first()).toHaveAccessibleName("Newer");
+  const details = card(page, "Newer");
+  for (const text of [
+    `${SERVICE_URL}/${newer.id}/data`,
+    newer.api_key,
+    "first_name",
+    "age",
+    "is_admin",
+    "example.com, localhost:3000",
+  ]) {
+    await expect(details.getByText(text, { exact: true })).toBeVisible();
+  }
+});
+
+test("a failed list can be loaded again", async ({ page }) => {
+  await createMockApi(token);
+  await page.route(SERVICE_URL + MOCK_APIS, (route) =>
+    route.fulfill({
+      status: 500,
+      json: { status: "error", message: "The service is resting." },
+    })
+  );
+  await page.goto("/app/services");
+  await expect(page.getByText("The service is resting.")).toBeVisible();
+  await expect(page.getByText("You don't have any Mock APIs yet.")).toBeHidden();
+
+  await page.unroute(SERVICE_URL + MOCK_APIS);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(card(page, "People")).toBeVisible();
+});
+
+test("edits the name and Allowed Domains", async ({ page }) => {
+  const { id, api_key } = await createMockApi(token);
+  await page.goto("/app/services");
+  await card(page, "People").getByRole("button", { name: "Edit" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveAccessibleName("Edit People");
+  await expect(dialog.getByLabel("Name")).toHaveValue("People");
+  await expect(dialog.getByLabel("Allowed Domains")).toHaveValue("*");
+
+  await dialog.getByLabel("Name").fill("Staff");
+  await dialog.getByLabel("Allowed Domains").fill("*.example.com");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog.getByRole("alert")).toContainText(
+    "\"*.example.com\" isn't a valid Allowed Domain."
+  );
+
+  await dialog.getByLabel("Allowed Domains").fill("https://Example.com/");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("Staff updated.")).toBeVisible();
+  // As the service saved it.
+  await expect(
+    card(page, "Staff").getByText("example.com", { exact: true })
+  ).toBeVisible();
+  await expect(
+    card(page, "Staff").getByRole("button", { name: "Edit" })
+  ).toBeFocused();
+
+  const from = async (origin: string) =>
+    (await call("GET", `/${id}/data`, { key: api_key, origin })).status;
+  expect(await from("https://example.com")).toBe(200);
+  expect(await from("https://elsewhere.com")).toBe(403);
+  await page.reload();
+  await expect(card(page, "Staff")).toBeVisible();
+});
+
+test("regenerates the API Key, but only once confirmed", async ({ page }) => {
+  const { id, api_key } = await createMockApi(token);
+  const statusWith = async (key: string) =>
+    (await call("GET", `/${id}/data`, { key })).status;
+  await page.goto("/app/services");
+  const people = card(page, "People");
+  const dialog = page.getByRole("alertdialog");
+
+  await people.getByRole("button", { name: "Regenerate key" }).click();
+  await expect(dialog).toHaveAccessibleDescription(
+    /current key stops working immediately/
+  );
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  expect(await statusWith(api_key)).toBe(200);
+
+  await people.getByRole("button", { name: "Regenerate key" }).click();
+  await dialog.getByRole("button", { name: "Regenerate key" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(people.getByText(api_key, { exact: true })).toBeHidden();
+  expect(await statusWith(api_key)).toBe(401);
+  const { body } = await call("GET", `${MOCK_APIS}/${id}`, { token });
+  await expect(
+    people.getByText(body.data.api_key, { exact: true })
+  ).toBeVisible();
+  expect(await statusWith(body.data.api_key)).toBe(200);
+});
+
+test("deletes a Mock API, but only once confirmed", async ({ page }) => {
+  const { id, api_key } = await createMockApi(token);
+  await createMockApi(token, { name: "Other" });
+  const status = async () =>
+    (await call("GET", `/${id}/data`, { key: api_key })).status;
+  await page.goto("/app/services");
+  const dialog = page.getByRole("alertdialog");
+
+  await card(page, "People").getByRole("button", { name: "Delete" }).click();
+  await expect(dialog).toHaveAccessibleName("Delete People?");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  expect(await status()).toBe(200);
+
+  await card(page, "People").getByRole("button", { name: "Delete" }).click();
+  await page.route(`${SERVICE_URL}${MOCK_APIS}/${id}`, (route) => route.abort(), {
+    times: 1,
+  });
+  await dialog.getByRole("button", { name: "Delete" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "Couldn't reach the server. Please try again."
+  );
+  await dialog.getByRole("button", { name: "Delete" }).click();
+  await expect(card(page, "People")).toBeHidden();
+  await expect(page.getByText("People deleted.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Your Mock APIs" })
+  ).toBeFocused();
+  expect(await status()).toBe(404);
+
+  // The page still works after its popup went away with the card.
+  await card(page, "Other").getByRole("button", { name: "Delete" }).click();
+  await dialog.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("You don't have any Mock APIs yet.")).toBeVisible();
+});
+
+test("another owner can't see or change them", async ({
+  page,
+  supabase,
+  newDevice,
+}) => {
+  const { id, api_key } = await createMockApi(token);
+  await supabase.createAccount("grace@example.com", PASSWORD);
+  const grace = await loginToken("grace@example.com", PASSWORD);
+  await createMockApi(grace, { name: "Grace's own" });
+
+  const gracesPage = await newDevice();
+  await signIn(gracesPage, "grace@example.com", PASSWORD);
+  await gracesPage.goto("/app/services");
+  await expect(card(gracesPage, "Grace's own")).toBeVisible();
+  await expect(gracesPage.getByRole("article")).toHaveCount(1);
+
+  for (const [method, path] of [
+    ["GET", ""],
+    ["PATCH", ""],
+    ["POST", "/regenerate-key"],
+    ["DELETE", ""],
+  ]) {
+    const body = method === "PATCH" ? { name: "Taken" } : undefined;
+    const refused = await call(method, `${MOCK_APIS}/${id}${path}`, {
+      token: grace,
+      body,
+    });
+    expect(refused.status).toBe(404);
+  }
+  await page.goto("/app/services");
+  await expect(
+    card(page, "People").getByText(api_key, { exact: true })
+  ).toBeVisible();
+});
+
+test("a signed-out visitor is sent to sign in", async ({ newDevice }) => {
+  const page = await newDevice();
+  for (const path of ["/app/services", "/app/api-builder"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL("/auth");
+  }
+});

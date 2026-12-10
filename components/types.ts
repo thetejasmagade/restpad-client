@@ -22,6 +22,21 @@ export interface MockApiDraft {
     records: Record<string, SampleValue>[];
 }
 
+/** What an owner can change after generating. */
+export interface MockApiSettings {
+    name: string;
+    allowed_domains: string[];
+}
+
+/** A Mock API as the service returns it. */
+export interface MockApi extends MockApiSettings {
+    id: string;
+    api_key: string;
+    columns: { title: string; key: string; type: string }[];
+    record_count: number;
+    created_at: string;
+}
+
 export enum ValueTypes {
     Name = "NAME",
     Type = "TYPE",
