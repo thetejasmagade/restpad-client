@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import {
+  ColumnErrors,
   Field,
-  FieldErrors,
   MockApiDraft,
   SampleValue,
 } from "@/components/types";
@@ -43,7 +43,7 @@ const titleError = (title: string, allKeys: string[]): string | undefined => {
 };
 
 /** What is wrong with each column, in the same order. Empty when valid. */
-export const validateColumns = (fields: Field[]): FieldErrors[] => {
+export const validateColumns = (fields: Field[]): ColumnErrors[] => {
   const keys = fields.map((field) => titleToKey(field.name));
   return fields.map((field) => ({
     name: titleError(field.name, keys),

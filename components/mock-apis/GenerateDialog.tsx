@@ -11,6 +11,7 @@ import { createMockApi } from "@/utils/mockApis";
 import { MockApiDetails } from "./MockApiDetails";
 import { MockApiSettingsForm } from "./MockApiSettingsForm";
 import { MockApiUsage } from "./MockApiUsage";
+import { useBusyAction } from "./useBusyAction";
 
 interface Props {
   draft: MockApiDraft;
@@ -21,20 +22,11 @@ interface Props {
 
 /** Asks for a name and Allowed Domains, then shows the new Mock API. */
 export const GenerateDialog = ({ draft, onClose, onClosed }: Props) => {
-  const [busy, setBusy] = useState<boolean>(false);
-  const [error, setError] = useState<string>("");
+  const { busy, error, run } = useBusyAction();
   const [mockApi, setMockApi] = useState<MockApi | null>(null);
 
-  const create = async (settings: MockApiSettings) => {
-    setBusy(true);
-    setError("");
-    try {
-      setMockApi(await createMockApi(settings, draft));
-    } catch (error: any) {
-      setError(error.message);
-    }
-    setBusy(false);
-  };
+  const create = (settings: MockApiSettings) =>
+    run(async () => setMockApi(await createMockApi(settings, draft)));
 
   return (
     // Closing while busy would hide the result.

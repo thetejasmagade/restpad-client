@@ -34,7 +34,7 @@ const columnTypes = [
   },
 ];
 
-const FieldError = (props: { id: string; message?: string }) =>
+const ColumnError = (props: { id: string; message?: string }) =>
   props.message ? (
     <p id={props.id} className="mt-1 max-w-[200px] text-xs text-red-600">
       {props.message}
@@ -81,7 +81,7 @@ export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
                     : "";
                 }}
               />
-              <FieldError id={i+'_input_error'} message={errors.name} />
+              <ColumnError id={i+'_input_error'} message={errors.name} />
             </div>
             <div>
               <label htmlFor={i+'_dropdown'} className="block text-sm text-gray-600 mb-1">
@@ -147,7 +147,7 @@ export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
                   </Command>
                 </PopoverContent>
               </Popover>
-              <FieldError id={i+'_dropdown_error'} message={errors.type} />
+              <ColumnError id={i+'_dropdown_error'} message={errors.type} />
             </div>
             <div className="mt-8">
               <button

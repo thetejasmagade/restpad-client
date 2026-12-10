@@ -10,7 +10,7 @@ export interface Field {
 
 export type Fields = Array<Field>;
 
-export interface FieldErrors {
+export interface ColumnErrors {
     name?: string;
     type?: string;
 }
@@ -46,7 +46,7 @@ export enum ValueTypes {
 export interface ApiGeneratorComponentProps {
     fields: Fields;
     /** In the same order as fields. */
-    errors?: FieldErrors[];
+    errors?: ColumnErrors[];
     fieldHandlerFn?(handlerType: ValueTypes, value: string, id?: string): void;
 }
 

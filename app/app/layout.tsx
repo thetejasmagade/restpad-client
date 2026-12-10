@@ -55,10 +55,7 @@ export default function RootLayout({
           const res = await apiHandler("user/add-user", {
             method: "POST",
             body: JSON.stringify({
-              user_id: user.id,
-              email: user.user_metadata.email,
               full_name: user.user_metadata.display_name,
-              plan: user.user_metadata.plan,
             }),
           });
           if (res.status == 201) {

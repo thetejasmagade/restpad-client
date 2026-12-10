@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { MockApi, MockApiSettings } from "@/components/types";
 import { updateMockApi } from "@/utils/mockApis";
 import { MockApiSettingsForm } from "./MockApiSettingsForm";
+import { useBusyAction } from "./useBusyAction";
 
 interface Props {
   mockApi: MockApi;
@@ -20,16 +21,15 @@ interface Props {
 
 export const EditDialog = ({ mockApi, onSaved }: Props) => {
   const [open, setOpen] = useState<boolean>(false);
-  const [busy, setBusy] = useState<boolean>(false);
-  const [error, setError] = useState<string>("");
+  const { busy, error, run, clearError } = useBusyAction();
 
   const handleOpenChange = (newState: boolean) => {
     if (busy) return;
-    setError("");
+    clearError();
     setOpen(newState);
   };
 
-  const save = async ({ name, allowed_domains }: MockApiSettings) => {
+  const save = ({ name, allowed_domains }: MockApiSettings) => {
     // Only what the owner changed. The rest may be out of date here, and
     // sending it would undo a change made in another tab.
     const changes: Partial<MockApiSettings> = {};
@@ -37,17 +37,12 @@ export const EditDialog = ({ mockApi, onSaved }: Props) => {
     if (allowed_domains.join() !== mockApi.allowed_domains.join()) {
       changes.allowed_domains = allowed_domains;
     }
-    setBusy(true);
-    setError("");
-    try {
+    run(async () => {
       const saved = await updateMockApi(mockApi.id, changes);
       onSaved(saved);
       setOpen(false);
       toast.success(`${saved.name} updated.`);
-    } catch (error: any) {
-      setError(error.message);
-    }
-    setBusy(false);
+    });
   };
 
   return (

@@ -11,6 +11,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useBusyAction } from "./useBusyAction";
 
 interface Props {
   /** Names both the button that opens the popup and the one that confirms. */
@@ -24,27 +25,21 @@ interface Props {
 
 export const ConfirmDialog = (props: Props) => {
   const [open, setOpen] = useState<boolean>(false);
-  const [busy, setBusy] = useState<boolean>(false);
-  const [error, setError] = useState<string>("");
+  const { busy, error, run, clearError } = useBusyAction();
 
   const handleOpenChange = (newState: boolean) => {
     if (busy) return;
-    setError("");
+    clearError();
     setOpen(newState);
   };
 
-  const confirm = async (e: MouseEvent<HTMLButtonElement>) => {
+  const confirm = (e: MouseEvent<HTMLButtonElement>) => {
     // Pressing it would close the popup before the answer arrives.
     e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
+    run(async () => {
       await props.onConfirm();
       setOpen(false);
-    } catch (error: any) {
-      setError(error.message);
-    }
-    setBusy(false);
+    });
   };
 
   return (

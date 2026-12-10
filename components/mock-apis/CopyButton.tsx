@@ -9,22 +9,24 @@ interface Props {
 }
 
 export const CopyButton = ({ label, value }: Props) => {
-  const [message, setMessage] = useState<string>("");
+  const [result, setResult] = useState<"copied" | "failed" | null>(null);
 
   useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(() => setMessage(""), 2000);
+    if (!result) return;
+    const timer = setTimeout(() => setResult(null), 2000);
     return () => clearTimeout(timer);
-  }, [message]);
+  }, [result]);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
-      setMessage("copied");
+      setResult("copied");
     } catch {
-      setMessage("couldn't be copied");
+      setResult("failed");
     }
   };
+
+  const what = label[0].toUpperCase() + label.slice(1);
 
   return (
     <>
@@ -35,7 +37,7 @@ export const CopyButton = ({ label, value }: Props) => {
         onClick={copy}
         className="shrink-0"
       >
-        {message === "copied" ? (
+        {result === "copied" ? (
           <Check size={14} className="mr-1" aria-hidden />
         ) : (
           <Copy size={14} className="mr-1" aria-hidden />
@@ -45,11 +47,10 @@ export const CopyButton = ({ label, value }: Props) => {
       {/* Not a toast: screen readers can't reach those while a popup is open. */}
       <span
         role="status"
-        className={
-          message && message !== "copied" ? "text-xs text-red-600" : "sr-only"
-        }
+        className={result === "failed" ? "text-xs text-red-600" : "sr-only"}
       >
-        {message && `${label[0].toUpperCase()}${label.slice(1)} ${message}.`}
+        {result === "copied" && `${what} copied.`}
+        {result === "failed" && `${what} couldn't be copied.`}
       </span>
     </>
   );
