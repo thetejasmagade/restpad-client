@@ -108,6 +108,20 @@ test.describe("listing", () => {
     expect(await filter("age=1&age=2")).toEqual(failure(400, /age/));
     expect(await filter("first_name=%00")).toEqual(failure(400, /first_name/));
   });
+
+  test("refuses a malformed query string", async () => {
+    for (const query of [
+      "first_name=a;b",
+      "first_name=50%",
+      "first_name=%zz",
+      "first_name=Ada&age=5%",
+      "_page=1&_limit=2;",
+    ]) {
+      expect(await send("GET", `?${query}`), query).toEqual(
+        failure(400, /query string/)
+      );
+    }
+  });
 });
 
 test("returns one record", async () => {
@@ -159,6 +173,35 @@ test("PUT replaces the whole record", async () => {
     success(replaced)
   );
   expect(await send("GET")).toEqual(success([replaced, GRACE, ALAN]));
+});
+
+test("a record from GET can be sent back as it is", async () => {
+  expect(await send("PUT", "/1", ADA)).toEqual(success(ADA));
+  expect(await send("PATCH", "/1", ADA)).toEqual(success(ADA));
+  const changed = { ...ADA, age: 37 };
+  expect(await send("PUT", "/1", changed)).toEqual(success(changed));
+  expect(await send("PATCH", "/1", { id: 1, age: 38 })).toEqual(
+    success({ ...ADA, age: 38 })
+  );
+  const { id, ...omitted } = ADA;
+  expect(await send("PUT", "/1", { id })).toEqual(
+    success({ id, first_name: null, age: null, is_admin: null })
+  );
+  expect(await send("PUT", "/1", omitted)).toEqual(success(ADA));
+});
+
+test("an id that isn't the record's own is refused", async () => {
+  for (const id of [2, 0, 1.5, "1", null, true, [1]]) {
+    for (const method of ["PUT", "PATCH"]) {
+      expect(
+        await send(method, "/1", { id, age: 1 }),
+        `${method} ${JSON.stringify(id)}`
+      ).toEqual(failure(400, /"id"/));
+    }
+  }
+  // A new record's id is always assigned, even when it would be the next one.
+  expect(await send("POST", "", { id: 4 })).toEqual(failure(400, /"id"/));
+  expect(await send("GET")).toEqual(success([ADA, GRACE, ALAN]));
 });
 
 test("DELETE removes one record", async () => {

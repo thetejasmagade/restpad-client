@@ -146,3 +146,20 @@ test("add-user trusts the token, not the body", async () => {
     }),
   ]);
 });
+
+test("add-user answers the same for someone already registered", async () => {
+  const token = signToken({
+    sub: randomUUID(),
+    email: EMAIL,
+    role: "authenticated",
+    exp: inAnHour(),
+  });
+  const register = (full_name: string) =>
+    call("POST", ADD_USER, { token, body: { full_name } });
+  const first = await register("Ada");
+  expect(first.status).toBe(201);
+  const saved = readUsers();
+
+  expect(await register("Someone Else")).toEqual(first);
+  expect(readUsers()).toEqual(saved);
+});

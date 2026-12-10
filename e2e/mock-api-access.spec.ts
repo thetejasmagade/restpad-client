@@ -79,6 +79,25 @@ test("an unknown Mock API answers 404 before anything else is checked", async ()
   }
 });
 
+test("an address or method that doesn't exist answers 404", async () => {
+  const api = await createMockApi(token);
+  const path = `/${api.id}/data`;
+  for (const [method, unmatched] of [
+    ["GET", "/"],
+    ["GET", "/nothing-here"],
+    ["GET", `${path}/1/more`],
+    ["DELETE", path],
+    ["POST", `${path}/1`],
+    ["PUT", "/app/api/v1/mock-apis"],
+    ["GET", "/app/api/v1/nothing-here"],
+  ]) {
+    expect(
+      await call(method, unmatched, { key: api.api_key, token }),
+      `${method} ${unmatched}`
+    ).toEqual(refused(404, /address/));
+  }
+});
+
 test("the key is checked before the domain", async () => {
   const api = await createMockApi(token, { allowed_domains: ["example.com"] });
   const path = `/${api.id}/data`;

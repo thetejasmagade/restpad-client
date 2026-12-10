@@ -86,6 +86,7 @@ test("generates a working Mock API from the preview", async ({
   await copied("API Key");
   expect(await clipboard()).toBe(saved.api_key);
 
+  await expect(popup(page).getByText("This only works from")).toBeHidden();
   for (const method of ["GET", "POST", "PUT", "PATCH", "DELETE"]) {
     await expect(
       popup(page).getByRole("listitem").filter({ hasText: method }).first()
@@ -107,6 +108,36 @@ test("generates a working Mock API from the preview", async ({
       preview.map((values) => values[i])
     );
   });
+});
+
+test("the sample request shows why it was refused", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await fillColumns(page);
+  await openPopup(page);
+  await popup(page).getByLabel("Name").fill("People");
+  await popup(page)
+    .getByLabel("Allowed Domains")
+    .fill("example.com\nlocalhost:3000");
+  await submit(page).click();
+  await expect(popup(page)).toHaveAccessibleName("People is ready");
+  await expect(
+    popup(page).getByText("This only works from example.com, localhost:3000.")
+  ).toBeVisible();
+
+  await popup(page).getByRole("button", { name: "Copy sample request" }).click();
+  await expect(
+    popup(page).getByRole("status").filter({ hasText: "copied." })
+  ).toBeAttached();
+  const sample = await page.evaluate(() => navigator.clipboard.readText());
+  // This page isn't on an Allowed Domain. The browser logs the 403 as well.
+  const logged = page.waitForEvent("console", (m) => m.type() === "log");
+  await page.evaluate(sample);
+  expect((await logged).text()).toContain(
+    "This Mock API doesn't accept requests from this domain."
+  );
 });
 
 test("the Allowed Domains apply from the start", async ({ page }) => {

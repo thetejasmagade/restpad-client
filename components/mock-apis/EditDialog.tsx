@@ -29,11 +29,18 @@ export const EditDialog = ({ mockApi, onSaved }: Props) => {
     setOpen(newState);
   };
 
-  const save = async (settings: MockApiSettings) => {
+  const save = async ({ name, allowed_domains }: MockApiSettings) => {
+    // Only what the owner changed. The rest may be out of date here, and
+    // sending it would undo a change made in another tab.
+    const changes: Partial<MockApiSettings> = {};
+    if (name !== mockApi.name) changes.name = name;
+    if (allowed_domains.join() !== mockApi.allowed_domains.join()) {
+      changes.allowed_domains = allowed_domains;
+    }
     setBusy(true);
     setError("");
     try {
-      const saved = await updateMockApi(mockApi.id, settings);
+      const saved = await updateMockApi(mockApi.id, changes);
       onSaved(saved);
       setOpen(false);
       toast.success(`${saved.name} updated.`);

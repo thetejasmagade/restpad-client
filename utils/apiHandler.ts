@@ -49,6 +49,13 @@ export const useApiHandler = async (url: string, options = {}, dependencies = []
     return { data, loading, error };
 };
 
+/** The service, or something on the way to it, refused a request. */
+export class RefusedError extends Error {
+    constructor(message: string, readonly status: number) {
+        super(message);
+    }
+}
+
 /** Rejects with a message that can be shown to the user: the service's own
  * whenever it sent one. */
 export const apiHandler = async (url: string, options = {}) => {
@@ -70,7 +77,10 @@ export const apiHandler = async (url: string, options = {}) => {
     // Anything between here and the service may answer with something else.
     const body = await response.json().catch(() => null);
     if (!response.ok || !body) {
-        throw new Error(body?.message || "Something went wrong. Please try again.");
+        throw new RefusedError(
+            body?.message || "Something went wrong. Please try again.",
+            response.status
+        );
     }
     return body;
 };

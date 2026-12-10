@@ -9,6 +9,7 @@ import { deleteMockApi, listMockApis, regenerateApiKey } from "@/utils/mockApis"
 import { ConfirmDialog } from "./ConfirmDialog";
 import { EditDialog } from "./EditDialog";
 import { MockApiDetails } from "./MockApiDetails";
+import { MockApiUsage } from "./MockApiUsage";
 
 export const MockApiList = () => {
   // null until they have loaded.
@@ -95,6 +96,14 @@ export const MockApiList = () => {
                 {mockApi.name}
               </h3>
               <MockApiDetails mockApi={mockApi} />
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm">
+                  Endpoints and sample request
+                </summary>
+                <div className="mt-3 space-y-4">
+                  <MockApiUsage mockApi={mockApi} />
+                </div>
+              </details>
               <div className="mt-4 flex flex-wrap gap-2">
                 <EditDialog mockApi={mockApi} onSaved={replace} />
                 <ConfirmDialog

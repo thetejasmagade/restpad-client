@@ -1,15 +1,22 @@
 import { MockApi, MockApiDraft, MockApiSettings } from "@/components/types";
-import { apiHandler } from "./apiHandler";
+import { apiHandler, RefusedError } from "./apiHandler";
 
 /** One request to the service's Mock API routes. Rejects with a message that
- * can be shown to the owner. */
-const request = async (path: string, method: string, body?: unknown) =>
-  (
-    await apiHandler(`mock-apis${path}`, {
+ * can be shown to the owner, who is sent to sign in if their session ended. */
+const request = async (path: string, method: string, body?: unknown) => {
+  try {
+    const answer = await apiHandler(`mock-apis${path}`, {
       method,
       body: body === undefined ? undefined : JSON.stringify(body),
-    })
-  ).data;
+    });
+    return answer.data;
+  } catch (error) {
+    if (error instanceof RefusedError && error.status === 401) {
+      window.location.assign("/auth");
+    }
+    throw error;
+  }
+};
 
 export const listMockApis = (): Promise<MockApi[]> => request("", "GET");
 
@@ -20,8 +27,8 @@ export const createMockApi = (
 
 export const updateMockApi = (
   id: string,
-  settings: MockApiSettings
-): Promise<MockApi> => request(`/${id}`, "PATCH", settings);
+  changes: Partial<MockApiSettings>
+): Promise<MockApi> => request(`/${id}`, "PATCH", changes);
 
 export const regenerateApiKey = (id: string): Promise<MockApi> =>
   request(`/${id}/regenerate-key`, "POST");

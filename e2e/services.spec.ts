@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { chooseType, generate } from "./api-builder";
 import { test, expect, signIn } from "./fixtures";
 import { call, createMockApi, loginToken, MOCK_APIS } from "./mock-apis";
 import { SERVICE_URL } from "./urls";
@@ -52,6 +53,38 @@ test("lists the owner's Mock APIs, newest first", async ({ page }) => {
   }
 });
 
+test("shows how to call each Mock API", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const open = await createMockApi(token, { name: "Open" });
+  await createMockApi(token, {
+    name: "Restricted",
+    allowed_domains: ["example.com"],
+  });
+  await page.goto("/app/services");
+  for (const name of ["Open", "Restricted"]) {
+    await card(page, name).getByText("Endpoints and sample request").click();
+  }
+
+  const endpoints = card(page, "Open").getByRole("listitem");
+  await expect(endpoints).toHaveCount(6);
+  await expect(endpoints.first()).toContainText(`GET /${open.id}/data`);
+  const note = /This only works from/;
+  await expect(card(page, "Open").getByText(note)).toBeHidden();
+  await expect(card(page, "Restricted").getByText(note)).toHaveText(
+    "This only works from example.com."
+  );
+
+  await card(page, "Open")
+    .getByRole("button", { name: "Copy sample request" })
+    .click();
+  await expect(
+    card(page, "Open").getByRole("status").filter({ hasText: "copied." })
+  ).toBeAttached();
+  const logged = page.waitForEvent("console");
+  await page.evaluate(await page.evaluate(() => navigator.clipboard.readText()));
+  expect(await (await logged).args()[0].jsonValue()).toHaveLength(3);
+});
+
 test("a failed list can be loaded again", async ({ page }) => {
   await createMockApi(token);
   await page.route(SERVICE_URL + MOCK_APIS, (route) =>
@@ -103,6 +136,38 @@ test("edits the name and Allowed Domains", async ({ page }) => {
   expect(await from("https://elsewhere.com")).toBe(403);
   await page.reload();
   await expect(card(page, "Staff")).toBeVisible();
+});
+
+test("editing from a stale tab keeps changes made elsewhere", async ({
+  page,
+}) => {
+  const { id } = await createMockApi(token);
+  const saved = async () => {
+    const { body } = await call("GET", `${MOCK_APIS}/${id}`, { token });
+    return [body.data.name, body.data.allowed_domains];
+  };
+  const changeElsewhere = (body: object) =>
+    call("PATCH", `${MOCK_APIS}/${id}`, { token, body });
+  const dialog = page.getByRole("dialog");
+  await page.goto("/app/services");
+
+  await card(page, "People").getByRole("button", { name: "Edit" }).click();
+  await changeElsewhere({ allowed_domains: ["example.com"] });
+  await dialog.getByLabel("Name").fill("Staff");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  expect(await saved()).toEqual(["Staff", ["example.com"]]);
+  await expect(
+    card(page, "Staff").getByText("example.com", { exact: true })
+  ).toBeVisible();
+
+  await changeElsewhere({ name: "Team" });
+  await card(page, "Staff").getByRole("button", { name: "Edit" }).click();
+  await dialog.getByLabel("Allowed Domains").fill("localhost:3000");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  expect(await saved()).toEqual(["Team", ["localhost:3000"]]);
+  await expect(card(page, "Team")).toBeVisible();
 });
 
 test("regenerates the API Key, but only once confirmed", async ({ page }) => {
@@ -210,4 +275,45 @@ test("a signed-out visitor is sent to sign in", async ({ newDevice }) => {
     await page.goto(path);
     await expect(page).toHaveURL("/auth");
   }
+});
+
+test("an action after the session has ended leads to signing in", async ({
+  page,
+  context,
+}) => {
+  await createMockApi(token);
+  const edit = async () => {
+    await card(page, "People").getByRole("button", { name: "Edit" }).click();
+    await page.getByRole("button", { name: "Save" }).click();
+  };
+  const confirm = async (action: string) => {
+    await card(page, "People").getByRole("button", { name: action }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: action })
+      .click();
+  };
+  const generateOne = async () => {
+    await chooseType(page, 1, "String");
+    await generate(page);
+    await page.getByRole("dialog").getByLabel("Name").fill("Late");
+    await page
+      .getByRole("button", { name: "Generate", exact: true })
+      .click();
+  };
+
+  for (const [path, ready, act] of [
+    ["/app/services", card(page, "People"), edit],
+    ["/app/services", card(page, "People"), () => confirm("Regenerate key")],
+    ["/app/services", card(page, "People"), () => confirm("Delete")],
+    ["/app/api-builder", page.getByRole("table"), generateOne],
+  ] as const) {
+    await page.goto(path);
+    await expect(ready).toBeVisible();
+    await context.clearCookies();
+    await act();
+    await expect(page).toHaveURL("/auth");
+    await signIn(page, EMAIL, PASSWORD);
+  }
+  expect((await call("GET", MOCK_APIS, { token })).body.data).toHaveLength(1);
 });
