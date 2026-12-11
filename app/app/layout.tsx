@@ -51,19 +51,21 @@ export default function RootLayout({
       updateUserInfo(userInfo);
       if (user && user?.user_metadata?.first_login) {
         // WRITE LOGIC HERE WHAT TO DO WHEN USER COMES AT FIRST AFTER EMAIL VERIFICATION🔥🔥🔥
-        const res = await apiHandler("user/add-user", {
-          method: "POST",
-          body: JSON.stringify({
-            user_id: user.id,
-            email: user.user_metadata.email,
-            full_name: user.user_metadata.display_name,
-            plan: user.user_metadata.plan,
-          }),
-        });
-        if (res.status == 201) {
-          await supabase.auth.updateUser({
-            data: { first_login: false },
+        try {
+          const res = await apiHandler("user/add-user", {
+            method: "POST",
+            body: JSON.stringify({
+              full_name: user.user_metadata.display_name,
+            }),
           });
+          if (res.status == 201) {
+            await supabase.auth.updateUser({
+              data: { first_login: false },
+            });
+          }
+        } catch (error) {
+          // The app works without it, and the next visit tries again.
+          console.error("Registering the user failed:", error);
         }
       }
       setFullPageLoading(false);

@@ -49,25 +49,38 @@ export const useApiHandler = async (url: string, options = {}, dependencies = []
     return { data, loading, error };
 };
 
-export const apiHandler = async (url: string, options = {}) => {
-    try {
-        const session = await supabase.auth.getSession();
+/** The service, or something on the way to it, refused a request. */
+export class RefusedError extends Error {
+    constructor(message: string, readonly status: number) {
+        super(message);
+    }
+}
 
-        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_API_URL + url}`, {
+/** Rejects with a message that can be shown to the user: the service's own
+ * whenever it sent one. */
+export const apiHandler = async (url: string, options = {}) => {
+    const session = await supabase.auth.getSession();
+
+    let response: Response;
+    try {
+        response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_API_URL + url}`, {
             headers: {
                 Authorization: "Bearer " + session.data.session?.access_token,
                 "Content-Type": "application/json",
             },
             ...options,
         });
-
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-
-        return await response.json();
-    } catch (error: any) {
-        throw new Error(error.message);
+    } catch {
+        throw new Error("Couldn't reach the server. Please try again.");
     }
-};
 
+    // Anything between here and the service may answer with something else.
+    const body = await response.json().catch(() => null);
+    if (!response.ok || !body) {
+        throw new RefusedError(
+            body?.message || "Something went wrong. Please try again.",
+            response.status
+        );
+    }
+    return body;
+};

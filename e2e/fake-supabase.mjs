@@ -1,16 +1,18 @@
-// A local stand-in for the parts of the Supabase HTTP API that the Password
-// Reset pages use. State lives in memory. Tests control it through /__test__/*.
+// A local stand-in for the parts of the Supabase HTTP API that the login
+// and Password Reset pages use. State lives in memory. Tests control it through /__test__/*.
 import { createServer } from "node:http";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 
 const PORT = Number(process.env.PORT ?? 3101);
+// The Go service verifies login tokens with the same secret.
+const JWT_SECRET = process.env.SUPABASE_JWT_SECRET;
 const API_VERSION = "2024-01-01";
 const SESSION_SECONDS = 3600;
 
 let state;
 const reset = () => {
   state = {
-    accounts: [], // { id, email, password }
+    accounts: [], // { id, email, password, firstLogin }
     links: new Map(), // token hash -> { email, expired, spent }
     inbox: [], // { email, path }
     sessions: new Map(), // session id -> account id
@@ -47,8 +49,7 @@ const toUser = (account) => ({
     email_verified: true,
     display_name: "Test User",
     plan: "FREE",
-    // True would make the app call the Go service.
-    first_login: false,
+    first_login: account.firstLogin,
   },
   created_at: "2024-01-01T00:00:00Z",
 });
@@ -61,14 +62,15 @@ const startSession = (account) => {
   state.sessions.set(sessionId, account.id);
   const { id, ...claims } = toUser(account);
   const expiresAt = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
-  // The client decodes the token but never checks its signature.
-  const accessToken = [
+  const unsigned = [
     base64url({ alg: "HS256", typ: "JWT" }),
     base64url({ ...claims, sub: id, exp: expiresAt, session_id: sessionId }),
-    "fake-signature",
   ].join(".");
+  const signature = createHmac("sha256", JWT_SECRET)
+    .update(unsigned)
+    .digest("base64url");
   return {
-    access_token: accessToken,
+    access_token: `${unsigned}.${signature}`,
     token_type: "bearer",
     expires_in: SESSION_SECONDS,
     expires_at: expiresAt,
@@ -126,8 +128,10 @@ const signIn = (_req, { email, password }) => {
 
 const getUser = (req) => toUser(requireSession(req).account);
 
-const updateUser = (req, { password }) => {
+const updateUser = (req, { password, data }) => {
   const { account } = requireSession(req);
+  if (data) account.firstLogin = data.first_login;
+  if (password === undefined) return toUser(account);
   if (!/[a-z]/i.test(password) || !/\d/.test(password)) {
     throw new ApiError(
       422,
@@ -171,8 +175,8 @@ const endpoints = {
 const controls = {
   "GET /__test__/health": () => ({ ok: true }),
   "POST /__test__/reset": () => reset(),
-  "POST /__test__/accounts": (_req, { email, password }) => {
-    state.accounts.push({ id: randomUUID(), email, password });
+  "POST /__test__/accounts": (_req, { email, password, firstLogin = false }) => {
+    state.accounts.push({ id: randomUUID(), email, password, firstLogin });
   },
   "POST /__test__/links": (_req, { email, expired }) => ({
     path: issueLink(email, expired),

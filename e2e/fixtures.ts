@@ -4,7 +4,8 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { APP_URL, FAKE_SUPABASE_URL } from "./urls";
+import { emptyDatabase } from "./database";
+import { APP_URL, FAKE_SUPABASE_URL, SERVICE_URL } from "./urls";
 
 type Endpoint = "recover" | "verify" | "updateUser" | "signOutOthers";
 type Failure =
@@ -28,8 +29,13 @@ const control = async (method: string, path: string, body?: unknown) => {
 
 const fakeSupabase = {
   reset: (): Promise<void> => control("POST", "reset"),
-  createAccount: (email: string, password: string): Promise<void> =>
-    control("POST", "accounts", { email, password }),
+  /** A first login makes the app register the user with the Go service. */
+  createAccount: (
+    email: string,
+    password: string,
+    options: { firstLogin?: boolean } = {}
+  ): Promise<void> =>
+    control("POST", "accounts", { email, password, ...options }),
   /** Makes a reset link without going through the request page. */
   issueLink: async (
     email: string,
@@ -55,7 +61,7 @@ const blockOutsideRequests = (context: BrowserContext, blocked: string[]) =>
   context.route(
     (url) =>
       url.protocol.startsWith("http") &&
-      ![APP_URL, FAKE_SUPABASE_URL].includes(url.origin),
+      ![APP_URL, FAKE_SUPABASE_URL, SERVICE_URL].includes(url.origin),
     (route) => {
       blocked.push(route.request().url());
       return route.abort();
@@ -66,13 +72,23 @@ export const test = base.extend<{
   supabase: typeof fakeSupabase;
   blockedRequests: string[];
   newDevice: () => Promise<Page>;
+  emptyTables: void;
 }>({
+  emptyTables: [
+    async ({}, use) => {
+      emptyDatabase();
+      await use();
+    },
+    { auto: true },
+  ],
+
   supabase: async ({}, use) => {
     await fakeSupabase.reset();
     await use(fakeSupabase);
   },
 
-  // Fails a test whose pages call anything but the app and the fake.
+  // Fails a test whose pages call anything but the app, the fake and the Go
+  // service.
   blockedRequests: async ({ supabase }, use) => {
     const blocked: string[] = [];
     await use(blocked);
@@ -97,5 +113,25 @@ export const test = base.extend<{
     for (const context of contexts) await context.close();
   },
 });
+
+/** Opens a page and waits for React, which ignores anything typed before it. */
+export const open = async (page: Page, path: string) => {
+  await page.goto(path);
+  await page.waitForFunction(() => {
+    const link = document.querySelector("main a");
+    return (
+      !!link && Object.keys(link).some((key) => key.startsWith("__reactProps"))
+    );
+  });
+};
+
+/** Signs in to an existing account and waits for the app. */
+export const signIn = async (page: Page, email: string, password: string) => {
+  await open(page, "/auth");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/app");
+};
 
 export { expect };

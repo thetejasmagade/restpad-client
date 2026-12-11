@@ -1,11 +1,5 @@
-import Link from "next/link";
+import { MockApiList } from "@/components/mock-apis/MockApiList";
 
-export default function Projects() {
-    return (
-        <>
-            <h2>Hello From Services</h2>
-            <Link href="/app/api-builder" className="text-blue-800">API Builder</Link>
-        </>
-    );
-  }
-  
+export default function ServicesPage() {
+    return <MockApiList />;
+}
