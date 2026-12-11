@@ -1,6 +1,22 @@
 import { MockApi } from "@/components/types";
 import { mockApiUrl } from "@/utils/mockApis";
-import { SampleRequests } from "./SampleRequests";
+import dynamic from "next/dynamic";
+
+// highlight.js is about 35 kB gzipped. It loads when a sample is first shown,
+// not with the page: on Services the samples start folded away.
+const SampleRequests = dynamic(
+  () => import("./SampleRequests").then((m) => m.SampleRequests),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-busy="true"
+        aria-label="Loading sample requests"
+        className="h-40 animate-pulse rounded-md bg-slate-900/90"
+      />
+    ),
+  }
+);
 
 const ENDPOINTS = [
   ["GET", "", "List records. Page with _page and _limit, filter by column."],

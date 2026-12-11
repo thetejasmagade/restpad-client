@@ -16,6 +16,30 @@ const plural = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? "" : "s"}`;
 
 /** For example "12 records · 3 columns · Created Dec 10, 2026". */
+/** Endpoints and samples, built only once opened: most visits never open
+ * them, and the samples load a syntax highlighter. */
+const UsageDetails = ({ mockApi }: { mockApi: MockApi }) => {
+  const [opened, setOpened] = useState(false);
+  return (
+    <details
+      className="group border-t border-slate-100"
+      onToggle={(e) => e.currentTarget.open && setOpened(true)}
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+        <ChevronRight
+          size={16}
+          className="transition-transform group-open:rotate-90"
+          aria-hidden
+        />
+        Endpoints and sample request
+      </summary>
+      <div className="space-y-4 px-5 pb-5 pt-1">
+        {opened && <MockApiUsage mockApi={mockApi} />}
+      </div>
+    </details>
+  );
+};
+
 const summary = ({ record_count, columns, created_at }: MockApi) =>
   [
     plural(record_count, "record"),
@@ -176,19 +200,7 @@ export const MockApiList = () => {
               <div className="px-5 py-4">
                 <MockApiDetails mockApi={mockApi} />
               </div>
-              <details className="group border-t border-slate-100">
-                <summary className="flex cursor-pointer list-none items-center gap-1.5 px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
-                  <ChevronRight
-                    size={16}
-                    className="transition-transform group-open:rotate-90"
-                    aria-hidden
-                  />
-                  Endpoints and sample request
-                </summary>
-                <div className="space-y-4 px-5 pb-5 pt-1">
-                  <MockApiUsage mockApi={mockApi} />
-                </div>
-              </details>
+              <UsageDetails mockApi={mockApi} />
             </article>
           ))}
         </div>

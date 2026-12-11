@@ -1,6 +1,5 @@
 import { useState } from "react";
 import Link from "next/link";
-import confetti from "canvas-confetti";
 import { CheckCircle2, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,8 +34,11 @@ const celebrate = () => {
     zIndex: 1000,
     disableForReducedMotion: true,
   };
-  confetti({ ...shared, angle: 60, origin: { x: 0, y: 0.9 } });
-  confetti({ ...shared, angle: 120, origin: { x: 1, y: 0.9 } });
+  // Loaded only when there's something to celebrate.
+  import("canvas-confetti").then(({ default: confetti }) => {
+    confetti({ ...shared, angle: 60, origin: { x: 0, y: 0.9 } });
+    confetti({ ...shared, angle: 120, origin: { x: 1, y: 0.9 } });
+  });
 };
 
 /** Asks for a name and Allowed Domains, then shows the new Mock API. */

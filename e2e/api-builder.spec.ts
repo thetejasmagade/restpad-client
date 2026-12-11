@@ -212,3 +212,34 @@ test.describe("adding and removing columns", () => {
     await expect(add).toBeEnabled();
   });
 });
+
+test("datatypes chosen before the sample data loads fill in, and Generate waits for them", async ({
+  page,
+}) => {
+  // Hold back the sample data library, as a slow connection would.
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let requested = false;
+  await page.route(/faker/, async (route) => {
+    requested = true;
+    await held;
+    await route.continue();
+  });
+  await page.goto("/app/api-builder");
+  await expect(page.getByRole("table")).toBeVisible();
+  await expect.poll(() => requested).toBe(true);
+
+  await column(page, 1).title.fill("Email");
+  await chooseType(page, 1, "Email");
+  expect(await previewValues(page, 1)).toEqual(Array(20).fill(""));
+
+  // The popup waits for real samples instead of sending empty ones.
+  await generate(page);
+  await expect(page.getByRole("dialog")).toBeHidden();
+  release();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  for (const value of await previewValues(page, 1)) {
+    expect(value).toMatch(/^[^@\s]+@[^@\s]+$/);
+  }
+});
+
