@@ -3,13 +3,13 @@ import * as Types from "@/components/types";
 
 export const PasswordResetPanel = (props: Types.PasswordResetPanelProps) => {
   return (
-    <div className="h-full flex flex-col justify-center">
-      <div className="m-6 absolute top-0">
+    <div className="flex min-h-full flex-col justify-center py-8 lg:py-16">
+      <div className="mx-6 mb-8 sm:mx-16 lg:absolute lg:top-0 lg:m-6">
         <Link href="/" className="logo font-semibold">
           💥 RestPad.io
         </Link>
       </div>
-      <div className="mx-16">
+      <div className="mx-6 sm:mx-16 lg:mx-auto lg:w-[80%] lg:max-w-md">
         <h1 className="text-3xl mb-2 font-bold text-[#232323]">
           {props.title}
         </h1>

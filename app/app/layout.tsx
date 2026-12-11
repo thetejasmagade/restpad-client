@@ -82,16 +82,26 @@ export default function RootLayout({
       {fullPageLoading ? (
         <FullPageLoader />
       ) : (
-        <div className="flex">
+        // The window never scrolls: the sidebar and navbar stay in place and
+        // only the main content scrolls.
+        <div className="flex h-dvh overflow-hidden">
           <Sidebar visible={isSidebarOpen} handleSidebar={sidebarHandler} />
+          {/* Dims the page behind the open menu on smaller screens. */}
+          {isSidebarOpen && (
+            <div
+              aria-hidden
+              onClick={closeSidebarHandler}
+              className="fixed inset-0 z-20 bg-black/40 xl:hidden"
+            />
+          )}
           <div
             onClick={closeSidebarHandler}
-            className={`w-full h-[calc(100dvh)] xl:w-[85vw] ${
-              isSidebarOpen ? "" : ""
-            }`}
+            className="flex h-dvh w-full min-w-0 flex-col xl:w-[85vw]"
           >
             <Navbar handleSidebar={sidebarHandler} />
-            <main className="p-4">{children}</main>
+            <main className="min-h-0 flex-1 overflow-y-auto p-4">
+              {children}
+            </main>
           </div>
         </div>
       )}
