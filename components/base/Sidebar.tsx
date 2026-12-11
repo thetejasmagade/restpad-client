@@ -74,14 +74,14 @@ export const Sidebar = (props: Props) => {
 
   return (
     <aside
-      className={`absolute left-0 h-[calc(100dvh)] bg-[#101828] text-white w-[70vw] md:w-[35vw] lg:w-[30vw] xl:w-[15vw] border-r p-4 transition-transform duration-300 ease-in-out z-30 xl:static ${
+      className={`fixed inset-y-0 left-0 overflow-y-auto bg-[#101828] text-white w-[70vw] max-w-72 md:w-[35vw] lg:w-[30vw] xl:w-[15vw] xl:max-w-none xl:h-dvh border-r p-4 transition-transform duration-300 ease-in-out z-30 xl:static ${
         props.visible ? "translate-x-0" : "-translate-x-full xl:translate-x-0"
       }`}
     >
       <Link href="/" className="logo font-semibold">
         💥 RestPad.io
       </Link>
-      <div className="mt-6 flex flex-col justify-between h-[93%]">
+      <div className="mt-6 flex min-h-[calc(100%-3rem)] flex-col justify-between gap-6">
         <ul>
           {menus.map((menu, i) => {
             return i <= 4 ? (

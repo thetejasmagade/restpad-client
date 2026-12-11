@@ -39,7 +39,7 @@ test.describe("creating", () => {
     expect(body).toEqual({
       status: "success",
       data: {
-        id: expect.stringMatching(/^\w{22,}$/),
+        id: expect.stringMatching(/^[0-9a-z]{5}$/),
         name: "People",
         api_key: expect.stringMatching(/^\w{32,}$/),
         allowed_domains: ["*"],
