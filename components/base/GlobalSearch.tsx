@@ -6,6 +6,7 @@ import {
   Braces,
   LayoutDashboard,
   Boxes,
+  CreditCard,
   Plus,
   Search,
   Settings,
@@ -31,6 +32,7 @@ const PAGES: Entry[] = [
   { value: "all services", label: "All services", icon: Boxes, href: "/app/services" },
   { value: "mock apis list", label: "Mock APIs", icon: Braces, href: "/app/mock-apis" },
   { value: "new mock api api builder create generate", label: "New Mock API", hint: "API Builder", icon: Plus, href: "/app/mock-apis/new" },
+  { value: "billing plans pricing upgrade free starter premium limits", label: "Billing", hint: "Plans", icon: CreditCard, href: "/app/billing" },
   { value: "profile settings password sign out account plan usage", label: "Profile and settings", icon: Settings, href: "/app/settings" },
 ];
 

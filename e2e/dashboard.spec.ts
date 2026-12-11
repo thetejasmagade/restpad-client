@@ -35,7 +35,7 @@ test("lists the Mock APIs and how many are left", async ({ page }) => {
   await expect(mockApis.getByRole("listitem")).toHaveCount(2);
   await expect(mockApis).toContainText("People");
   await expect(mockApis).toContainText("3 records · 3 columns");
-  await expect(page.getByRole("region", { name: "FREE plan" })).toContainText(
+  await expect(page.getByRole("region", { name: "Free plan" })).toContainText(
     "2 of 5"
   );
   await mockApis.getByRole("link", { name: "Manage" }).click();
@@ -62,7 +62,6 @@ test("the sidebar groups services and marks the current page", async ({
     "Object Storage",
     "Cron Jobs",
     "Load Balancer",
-    "Billing",
     "Usage",
     "Team",
     "Support",

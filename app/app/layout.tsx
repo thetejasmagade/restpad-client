@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useDefaultAppStore } from "@/store/useDefaultAppStore";
+import { usePlanStore } from "@/store/usePlanStore";
 import { supabase } from "@/utils/supabaseClient";
 import { Navbar } from "@/components/base/Navbar";
 import { Sidebar } from "@/components/base/Sidebar";
@@ -15,6 +16,7 @@ export default function RootLayout({
 }>) {
   const router = useRouter();
   const { updateUserInfo } = useDefaultAppStore();
+  const loadPlan = usePlanStore((state) => state.load);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [fullPageLoading, setFullPageLoading] = useState(true);
 
@@ -46,9 +48,10 @@ export default function RootLayout({
         id: user.id,
         email: user.user_metadata.email,
         fullName: user.user_metadata.display_name,
-        plan: user.user_metadata.plan,
       };
       updateUserInfo(userInfo);
+      // Not from user_metadata, which people can change themselves.
+      loadPlan();
       if (user && user?.user_metadata?.first_login) {
         // WRITE LOGIC HERE WHAT TO DO WHEN USER COMES AT FIRST AFTER EMAIL VERIFICATION🔥🔥🔥
         try {

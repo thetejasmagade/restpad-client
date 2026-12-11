@@ -6,7 +6,6 @@ type State = {
         id: UUID | undefined,
         email: string,
         fullName: string,
-        plan: 'FREE' | 'STARTER' | 'PREMIUM'
     };
     updateUserInfo: (data: any) => void;
 };
@@ -16,7 +15,6 @@ export const useDefaultAppStore = create<State>((set) => ({
         id: undefined,
         email: "",
         fullName: "",
-        plan: "FREE"
     },
     updateUserInfo: (data: any) => set((state) => state.userInfo = data),
 }));

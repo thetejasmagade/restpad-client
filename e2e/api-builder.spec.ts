@@ -196,9 +196,9 @@ test.describe("adding and removing columns", () => {
     await expect(column(page, 1).remove).toBeDisabled();
   });
 
-  test("there can be at most 20 columns", async ({ page }) => {
+  test("there can be at most 20 columns on the Free plan", async ({ page }) => {
     const add = page.getByRole("button", { name: "Add New Column" });
-    const message = page.getByText("You've reached the limit of 20 columns.");
+    const message = page.getByText("The Free plan allows 20 columns.");
     for (let count = 1; count < 20; count++) {
       await expect(message).toBeHidden();
       await add.click();

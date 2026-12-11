@@ -8,7 +8,6 @@ import type { Faker } from "@faker-js/faker";
 import { findDatatype } from "./datatypes";
 
 export const SAMPLE_RECORD_COUNT = 20;
-export const MAX_COLUMNS = 20;
 
 /** One value per sample record. All null when there is no datatype, or
  * while Faker is still loading. */

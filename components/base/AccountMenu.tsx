@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Layers, LogOut, Settings } from "lucide-react";
 import { supabase } from "@/utils/supabaseClient";
 import { useDefaultAppStore } from "@/store/useDefaultAppStore";
+import { usePlanStore } from "@/store/usePlanStore";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { UserAvatar } from "./UserAvatar";
 
@@ -15,6 +16,7 @@ const itemClass =
 export const AccountMenu = () => {
   const router = useRouter();
   const { userInfo } = useDefaultAppStore();
+  const plan = usePlanStore((state) => state.plan);
   const [open, setOpen] = useState(false);
 
   const signOut = async () => {
@@ -35,7 +37,7 @@ export const AccountMenu = () => {
             {userInfo.fullName}
           </span>
           <span className="text-[11px] font-medium text-slate-500">
-            {userInfo.plan} plan
+            {plan ? `${plan.name} plan` : "\u00a0"}
           </span>
         </span>
         <UserAvatar name={userInfo.fullName} />

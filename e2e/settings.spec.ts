@@ -81,7 +81,7 @@ test.describe("settings page", () => {
     await createMockApi(token, { name: "Two" });
     await page.reload();
     const plan = section(page, "Plan and usage");
-    await expect(plan).toContainText("FREE");
+    await expect(plan).toContainText("Free");
     await expect(plan).toContainText("2 of 5");
     await expect(
       plan.getByRole("progressbar", { name: "Mock APIs used" })

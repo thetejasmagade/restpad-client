@@ -1,4 +1,6 @@
+import { createHmac } from "node:crypto";
 import type { MockApi, SampleValue } from "@/components/types";
+import { JWT_SECRET } from "./go-service";
 import { FAKE_SUPABASE_URL, SERVICE_URL } from "./urls";
 
 type Values = Record<string, SampleValue>;
@@ -75,4 +77,15 @@ export const createMockApi = async (
     throw new Error(`Creating answered ${status}: ${body.message}`);
   }
   return body.data;
+};
+
+export const inAnHour = () => Math.floor(Date.now() / 1000) + 3600;
+
+/** A login token with any claims, signed like the real Supabase's. */
+export const signToken = (claims: object, secret = JWT_SECRET) => {
+  const unsigned = [{ alg: "HS256", typ: "JWT" }, claims]
+    .map((part) => Buffer.from(JSON.stringify(part)).toString("base64url"))
+    .join(".");
+  const signature = createHmac("sha256", secret).update(unsigned);
+  return `${unsigned}.${signature.digest("base64url")}`;
 };
