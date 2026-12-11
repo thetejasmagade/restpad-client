@@ -8,6 +8,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MockApi, MockApiSettings } from "@/components/types";
 import { updateMockApi } from "@/utils/mockApis";
@@ -49,6 +50,7 @@ export const EditDialog = ({ mockApi, onSaved }: Props) => {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button type="button" variant="outline" size="sm">
+          <Pencil size={14} className="mr-1.5" aria-hidden />
           Edit
         </Button>
       </DialogTrigger>

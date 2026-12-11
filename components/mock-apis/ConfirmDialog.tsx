@@ -1,4 +1,5 @@
 import { useState, MouseEvent } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,6 +18,10 @@ interface Props {
   /** Names both the button that opens the popup and the one that confirms. */
   action: string;
   busyLabel: string;
+  /** Shown before the action on the button that opens the popup. */
+  icon?: LucideIcon;
+  /** Colours that button red, for actions that lose data. */
+  destructive?: boolean;
   title: string;
   description: string;
   /** The popup shows the message if this rejects, and closes otherwise. */
@@ -26,6 +31,7 @@ interface Props {
 export const ConfirmDialog = (props: Props) => {
   const [open, setOpen] = useState<boolean>(false);
   const { busy, error, run, clearError } = useBusyAction();
+  const Icon = props.icon;
 
   const handleOpenChange = (newState: boolean) => {
     if (busy) return;
@@ -45,7 +51,17 @@ export const ConfirmDialog = (props: Props) => {
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className={
+            props.destructive
+              ? "border-red-200 text-red-700 hover:border-red-300 hover:bg-red-50 hover:text-red-800"
+              : undefined
+          }
+        >
+          {Icon && <Icon size={14} className="mr-1.5" aria-hidden />}
           {props.action}
         </Button>
       </AlertDialogTrigger>
