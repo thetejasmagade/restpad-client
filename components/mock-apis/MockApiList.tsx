@@ -69,7 +69,7 @@ export const MockApiList = () => {
   };
 
   return (
-    <section className="max-w-6xl">
+    <section>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2
