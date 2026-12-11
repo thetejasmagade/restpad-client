@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/table";
 import { ApiGeneratorComponentProps, SampleValue } from "../types";
 import { SAMPLE_RECORD_COUNT, titleToKey } from "@/utils/mockApiColumns";
+import { findDatatype } from "@/utils/datatypes";
 import { useMemo } from "react";
 
 const TYPE_COLOURS: Record<string, string> = {
@@ -51,7 +52,7 @@ export const DataPreviewTable = (props: ApiGeneratorComponentProps) => {
             )}
             {column.type ? (
               <span className={`rounded px-1 ring-1 ring-inset ${TYPE_COLOURS[column.type]}`}>
-                {column.type}
+                {findDatatype(column.datatype)?.label ?? column.type}
               </span>
             ) : (
               <span className="text-amber-600">needs a datatype</span>

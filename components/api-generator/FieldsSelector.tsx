@@ -6,6 +6,7 @@ import * as Types from "@/components/types";
 import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons";
 import { cn } from "@/lib/utils";
 import { titleToKey } from "@/utils/mockApiColumns";
+import { DATATYPES, DATATYPE_GROUPS, findDatatype } from "@/utils/datatypes";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -13,6 +14,7 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandList,
 } from "@/components/ui/command";
 import {
   Popover,
@@ -20,20 +22,15 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-const columnTypes = [
-  {
-    name: "String",
-    value: "string",
-  },
-  {
-    name: "Boolean",
-    value: "boolean",
-  },
-  {
-    name: "Number",
-    value: "number",
-  },
-];
+const TYPE_COLOURS: Record<string, string> = {
+  string: "bg-sky-50 text-sky-700 ring-sky-200",
+  number: "bg-amber-50 text-amber-700 ring-amber-200",
+  boolean: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+};
+
+/** Plain text search, so "date" finds the dates and not Latitude. */
+const matchDatatype = (value: string, search: string) =>
+  value.toLowerCase().includes(search.trim().toLowerCase()) ? 1 : 0;
 
 const ColumnError = (props: { id: string; message?: string }) =>
   props.message ? (
@@ -123,51 +120,69 @@ export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
                       }
                       className={cn(
                         "w-full justify-between border-slate-300 font-normal",
-                        !el.type && "text-slate-500",
+                        !el.datatype && "text-slate-500",
                         errors.type && "border-red-400"
                       )}
                     >
-                      {el.type
-                        ? columnTypes.find((type) => type.value === el.type)?.name
-                        : "Select datatype..."}
+                      <span className="truncate">
+                        {findDatatype(el.datatype)?.label ?? "Select datatype..."}
+                      </span>
                       <CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-[200px] p-0">
-                    <Command>
+                  <PopoverContent align="start" className="w-72 p-0">
+                    <Command filter={matchDatatype}>
                       <CommandInput
-                        placeholder="Search datatype..."
+                        placeholder="Search datatypes..."
                         className="h-9"
                       />
-                      <CommandEmpty>No datatype found.</CommandEmpty>
-                      <CommandGroup>
-                        {columnTypes.map((type) => (
-                          <CommandItem
-                            className="cursor-pointer"
-                            key={type.value}
-                            value={type.value}
-                            onSelect={(currentValue) => {
-                              if (props.fieldHandlerFn)
-                                props?.fieldHandlerFn(
-                                  Types.ValueTypes.Type,
-                                  currentValue === el.type ? "" : currentValue,
-                                  el.id
-                                );
-                              setOpenId(null);
-                            }}
-                          >
-                            {type.name}
-                            <CheckIcon
-                              className={cn(
-                                "ml-auto h-4 w-4",
-                                el.type === type.value
-                                  ? "opacity-100"
-                                  : "opacity-0"
-                              )}
-                            />
-                          </CommandItem>
+                      <CommandList className="max-h-80">
+                        <CommandEmpty>No datatype found.</CommandEmpty>
+                        {DATATYPE_GROUPS.map((group) => (
+                          <CommandGroup key={group} heading={group}>
+                            {DATATYPES.filter((d) => d.group === group).map(
+                              (datatype) => (
+                                <CommandItem
+                                  className="cursor-pointer"
+                                  key={datatype.id}
+                                  // What the search matches: name, group and type.
+                                  value={`${datatype.label} ${group} ${datatype.type}`}
+                                  onSelect={() => {
+                                    props.fieldHandlerFn?.(
+                                      Types.ValueTypes.Type,
+                                      // Choosing it again clears it.
+                                      datatype.id === el.datatype ? "" : datatype.id,
+                                      el.id
+                                    );
+                                    setOpenId(null);
+                                  }}
+                                >
+                                  {datatype.label}
+                                  <span className="ml-auto flex items-center gap-2">
+                                    {group !== "Basic" && (
+                                      // Not part of the option's name.
+                                      <span
+                                        aria-hidden
+                                        className={`rounded px-1 text-[11px] ring-1 ring-inset ${TYPE_COLOURS[datatype.type]}`}
+                                      >
+                                        {datatype.type}
+                                      </span>
+                                    )}
+                                    <CheckIcon
+                                      className={cn(
+                                        "h-4 w-4",
+                                        el.datatype === datatype.id
+                                          ? "opacity-100"
+                                          : "opacity-0"
+                                      )}
+                                    />
+                                  </span>
+                                </CommandItem>
+                              )
+                            )}
+                          </CommandGroup>
                         ))}
-                      </CommandGroup>
+                      </CommandList>
                     </Command>
                   </PopoverContent>
                 </Popover>

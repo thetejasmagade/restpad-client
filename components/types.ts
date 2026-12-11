@@ -3,6 +3,10 @@ export type SampleValue = string | number | boolean | null;
 export interface Field {
     id: string;
     name: string;
+    /** The datatype chosen from the dropdown (an id in utils/datatypes.ts),
+     * or "" until one is. */
+    datatype: string;
+    /** What the service stores: string, number or boolean. Follows datatype. */
     type: string;
     /** This column's value in each sample record, in record order. */
     samples: SampleValue[];

@@ -16,7 +16,7 @@ export const column = (page: Page, position: number) => {
 
 export const chooseType = async (page: Page, position: number, type: string) => {
   await column(page, position).datatype.click();
-  await page.getByRole("option", { name: type }).click();
+  await page.getByRole("option", { name: type, exact: true }).click();
   await expect(page.getByRole("option")).toHaveCount(0);
 };
 

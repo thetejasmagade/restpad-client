@@ -75,16 +75,10 @@
   }
 }
 
-table tbody {
-  display: block;
-  max-height: 74.3vh;
-  overflow-y: scroll;
-}
-
-table thead, table tbody tr {
-  display: table;
-  width: 100%;
-  table-layout: fixed;
+/* Thin, light scrollbars everywhere, instead of the system's wide ones. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
 

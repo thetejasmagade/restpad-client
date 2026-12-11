@@ -1,24 +1,21 @@
-import { faker } from "@faker-js/faker";
 import {
   ColumnErrors,
   Field,
   MockApiDraft,
   SampleValue,
 } from "@/components/types";
+import { findDatatype } from "./datatypes";
 
 export const SAMPLE_RECORD_COUNT = 20;
 export const MAX_COLUMNS = 20;
 
-const makeSample = (type: string): SampleValue => {
-  if (type === "boolean") return faker.datatype.boolean();
-  if (type === "number") return Number(faker.finance.amount());
-  if (type === "string") return faker.person.fullName();
-  return null;
-};
-
 /** One value per sample record, all null when there is no datatype. */
-export const makeSamples = (type: string): SampleValue[] =>
-  Array.from({ length: SAMPLE_RECORD_COUNT }, () => makeSample(type));
+export const makeSamples = (datatypeId: string): SampleValue[] => {
+  const datatype = findDatatype(datatypeId);
+  return Array.from({ length: SAMPLE_RECORD_COUNT }, () =>
+    datatype ? datatype.sample() : null
+  );
+};
 
 /** "First Name" and "firstName" both give "first_name". The service derives
  * keys the same way, so a change here needs the same change there. */

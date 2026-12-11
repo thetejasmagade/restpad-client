@@ -66,6 +66,38 @@ test.describe("the preview", () => {
   });
 });
 
+test.describe("datatypes", () => {
+  test("presets fill the preview with matching values", async ({ page }) => {
+    await chooseType(page, 1, "Email");
+    for (const value of await previewValues(page, 1)) {
+      expect(value).toMatch(/^[^@\s]+@[^@\s]+\.[a-z]+$/);
+    }
+    await expect(column(page, 1).datatype).toHaveText("Email");
+
+    await chooseType(page, 1, "Age");
+    for (const value of await previewValues(page, 1)) {
+      expect(Number.isInteger(Number(value))).toBe(true);
+      expect(Number(value)).toBeGreaterThanOrEqual(18);
+      expect(Number(value)).toBeLessThanOrEqual(90);
+    }
+  });
+
+  test("the search finds datatypes by name, group and type", async ({
+    page,
+  }) => {
+    await column(page, 1).datatype.click();
+    await page.keyboard.type("date");
+    await expect(page.getByRole("option")).toHaveText([
+      "Date of birth",
+      "Date",
+      "Date and time",
+      "Future date",
+      "Unix timestamp",
+    ].map((name) => new RegExp(`^${name}`)));
+    await page.keyboard.press("Escape");
+  });
+});
+
 test.describe("column errors", () => {
   test("every column needs a datatype", async ({ page }) => {
     const { datatype } = column(page, 1);
