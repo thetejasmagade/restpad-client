@@ -99,7 +99,9 @@ export default function RootLayout({
             className="flex h-dvh w-full min-w-0 flex-1 flex-col"
           >
             <Navbar sidebarOpen={isSidebarOpen} handleSidebar={sidebarHandler} />
-            <main className="min-h-0 flex-1 overflow-y-auto p-4">
+            {/* relative: screen-reader-only text is positioned, and without a
+                positioned parent it would stretch the window and scroll it. */}
+            <main className="relative min-h-0 flex-1 overflow-y-auto p-4">
               {children}
             </main>
           </div>
