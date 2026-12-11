@@ -146,3 +146,30 @@ table thead, table tbody tr {
   50% { background-position: 400% 0; }
   100% { background-position: 0 0; }
 }
+/* Syntax colours for the sample requests, on their dark background. */
+@layer components {
+  .code-sample .hljs-keyword,
+  .code-sample .hljs-meta .hljs-keyword,
+  .code-sample .hljs-doctag,
+  .code-sample .hljs-template-tag,
+  .code-sample .hljs-type { @apply text-pink-400; }
+  .code-sample .hljs-string,
+  .code-sample .hljs-regexp,
+  .code-sample .hljs-meta .hljs-string { @apply text-emerald-300; }
+  .code-sample .hljs-number,
+  .code-sample .hljs-literal,
+  .code-sample .hljs-symbol { @apply text-amber-300; }
+  .code-sample .hljs-title,
+  .code-sample .hljs-title.function_,
+  .code-sample .hljs-title.class_ { @apply text-sky-300; }
+  .code-sample .hljs-built_in,
+  .code-sample .hljs-attr,
+  .code-sample .hljs-property,
+  .code-sample .hljs-variable,
+  .code-sample .hljs-params { @apply text-orange-300; }
+  .code-sample .hljs-comment,
+  .code-sample .hljs-quote { @apply italic text-slate-500; }
+  .code-sample .hljs-meta,
+  .code-sample .hljs-operator,
+  .code-sample .hljs-punctuation { @apply text-slate-400; }
+}

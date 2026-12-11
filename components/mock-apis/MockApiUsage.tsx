@@ -1,6 +1,6 @@
 import { MockApi } from "@/components/types";
 import { mockApiUrl } from "@/utils/mockApis";
-import { CopyButton } from "./CopyButton";
+import { SampleRequests } from "./SampleRequests";
 
 const ENDPOINTS = [
   ["GET", "", "List records. Page with _page and _limit, filter by column."],
@@ -19,16 +19,9 @@ const METHOD_COLOURS: Record<string, string> = {
   DELETE: "bg-red-50 text-red-700 ring-red-200",
 };
 
-const sampleRequest = (mockApi: MockApi) => `fetch("${mockApiUrl(mockApi)}", {
-  headers: { "x-api-key": "${mockApi.api_key}" },
-})
-  .then((res) => res.json())
-  .then(({ data, message }) => console.log(data ?? message));`;
-
 /** How to call a Mock API: its endpoints and a request to copy. */
 export const MockApiUsage = ({ mockApi }: { mockApi: MockApi }) => {
   const path = new URL(mockApiUrl(mockApi)).pathname;
-  const domains = mockApi.allowed_domains;
   return (
     <>
       <div className="min-w-0">
@@ -59,24 +52,7 @@ export const MockApiUsage = ({ mockApi }: { mockApi: MockApi }) => {
           ))}
         </ul>
       </div>
-      <div className="min-w-0">
-        <div className="overflow-hidden rounded-md border border-slate-800 bg-slate-900">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-700 px-3 py-1.5">
-            <h3 className="text-xs font-medium uppercase tracking-wide text-slate-400">
-              Sample request
-            </h3>
-            <CopyButton label="sample request" value={sampleRequest(mockApi)} />
-          </div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-all p-3 font-mono text-[13px] leading-5 text-slate-100">
-            <code>{sampleRequest(mockApi)}</code>
-          </pre>
-        </div>
-        {!domains.includes("*") && (
-          <p className="mt-1.5 break-words text-sm text-slate-500">
-            This only works from {domains.join(", ")}.
-          </p>
-        )}
-      </div>
+      <SampleRequests mockApi={mockApi} />
     </>
   );
 };
