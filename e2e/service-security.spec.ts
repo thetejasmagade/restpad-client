@@ -1,22 +1,18 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { readUsers } from "./database";
 import { test, expect } from "./fixtures";
-import { JWT_SECRET } from "./go-service";
-import { call, createMockApi, loginToken, MOCK_APIS } from "./mock-apis";
+import {
+  call,
+  createMockApi,
+  inAnHour,
+  loginToken,
+  MOCK_APIS,
+  signToken,
+} from "./mock-apis";
 
 const EMAIL = "ada@example.com";
 const PASSWORD = "old-password-1";
 const ADD_USER = "/app/api/v1/user/add-user";
-
-const inAnHour = () => Math.floor(Date.now() / 1000) + 3600;
-
-const signToken = (claims: object, secret = JWT_SECRET) => {
-  const unsigned = [{ alg: "HS256", typ: "JWT" }, claims]
-    .map((part) => Buffer.from(JSON.stringify(part)).toString("base64url"))
-    .join(".");
-  const signature = createHmac("sha256", secret).update(unsigned);
-  return `${unsigned}.${signature.digest("base64url")}`;
-};
 
 test("SQL sent by a caller is only ever data", async ({ supabase }) => {
   await supabase.createAccount(EMAIL, PASSWORD);

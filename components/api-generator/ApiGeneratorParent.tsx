@@ -10,7 +10,6 @@ import { FieldsSelector } from "@/components/api-generator/FieldsSelector";
 import { GenerateDialog } from "@/components/mock-apis/GenerateDialog";
 import { DataPreviewTable } from "@/components/base/DataPreviewTable";
 import {
-  MAX_COLUMNS,
   SAMPLE_RECORD_COUNT,
   makeSamples,
   awaitsSamples,
@@ -20,6 +19,7 @@ import {
 } from "@/utils/mockApiColumns";
 import { findDatatype } from "@/utils/datatypes";
 import { loadFaker, loadedFaker } from "@/utils/faker";
+import { usePlanStore } from "@/store/usePlanStore";
 
 interface AddNewFieldFnTypes {}
 
@@ -68,7 +68,9 @@ export const ApiGeneratorParent = () => {
   // Gets the focus back when the popup closes.
   const pressedButton = useRef<HTMLButtonElement | null>(null);
 
-  const isFull = fields.length >= MAX_COLUMNS;
+  const plan = usePlanStore((state) => state.plan);
+  const maxColumns = plan?.limits.columns;
+  const isFull = maxColumns !== undefined && fields.length >= maxColumns;
   const errors = validateColumns(fields);
   const shownErrors = fields.map((field, i) =>
     checkedIds.includes(field.id) ? errors[i] : {}
@@ -182,7 +184,7 @@ export const ApiGeneratorParent = () => {
               Columns
             </h3>
             <span className="text-xs text-slate-500">
-              {fields.length} of {MAX_COLUMNS}
+              {fields.length} of {maxColumns ?? "–"}
             </span>
           </div>
           <div className="fields-parent-div max-h-[55vh] min-h-0 space-y-2 overflow-y-auto p-3 xl:max-h-none xl:flex-1">
@@ -202,8 +204,8 @@ export const ApiGeneratorParent = () => {
               Add New Column
             </Button>
             <p role="status" className="text-center text-sm text-slate-500">
-              {isFull &&
-                `You've reached the limit of ${MAX_COLUMNS} columns.`}
+              {isFull && plan &&
+                `The ${plan.name} plan allows ${maxColumns} columns.`}
             </p>
           </div>
         </section>

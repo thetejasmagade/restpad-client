@@ -81,7 +81,7 @@ test.describe("settings page", () => {
     await createMockApi(token, { name: "Two" });
     await page.reload();
     const plan = section(page, "Plan and usage");
-    await expect(plan).toContainText("FREE");
+    await expect(plan).toContainText("Free");
     await expect(plan).toContainText("2 of 5");
     await expect(
       plan.getByRole("progressbar", { name: "Mock APIs used" })
@@ -150,4 +150,23 @@ test.describe("settings page", () => {
     await expect(other).toHaveURL("/auth");
     await other.close();
   });
+});
+
+test("only the content scrolls, never the window", async ({ page }) => {
+  // Short enough that every page's content overflows.
+  await page.setViewportSize({ width: 1440, height: 500 });
+  for (const path of [
+    "/app",
+    "/app/services",
+    "/app/mock-apis",
+    "/app/mock-apis/new",
+    "/app/settings",
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const pageHeight = await page.evaluate(
+      () => document.documentElement.scrollHeight
+    );
+    expect(pageHeight, path).toBe(500);
+  }
 });

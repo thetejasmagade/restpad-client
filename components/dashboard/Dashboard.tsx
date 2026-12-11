@@ -5,10 +5,10 @@ import { ArrowRight, Plus, RefreshCw, Settings } from "lucide-react";
 import { MockApi } from "@/components/types";
 import { listMockApis, mockApiUrl } from "@/utils/mockApis";
 import { useDefaultAppStore } from "@/store/useDefaultAppStore";
+import { usePlanStore } from "@/store/usePlanStore";
 import { Button } from "@/components/ui/button";
+import { MockApiMeter } from "@/components/billing/MockApiMeter";
 
-// The service's limit for every owner.
-const MAX_MOCK_APIS = 5;
 // The newest few; the rest are on the Mock APIs page.
 const SHOWN = 4;
 
@@ -89,6 +89,7 @@ const MockApiRows = ({ mockApis }: { mockApis: MockApi[] }) => (
 /** Where the signed-in user lands: their Mock APIs and what to do next. */
 export const Dashboard = () => {
   const { userInfo } = useDefaultAppStore();
+  const plan = usePlanStore((state) => state.plan);
   const [mockApis, setMockApis] = useState<MockApi[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -104,6 +105,7 @@ export const Dashboard = () => {
 
   const firstName = userInfo.fullName?.trim().split(/\s+/)[0];
   const count = mockApis?.length ?? 0;
+  const full = !!mockApis && !!plan && count >= plan.limits.mock_apis;
 
   let body: React.ReactNode;
   if (failed) {
@@ -161,40 +163,30 @@ export const Dashboard = () => {
           {body}
         </Panel>
 
-        <Panel id="dashboard-plan" title={`${userInfo.plan} plan`}>
+        <Panel
+          id="dashboard-plan"
+          title={plan ? `${plan.name} plan` : "Your plan"}
+          action={
+            <Link
+              href="/app/billing"
+              className="inline-flex items-center gap-1 rounded text-sm font-medium text-sky-700 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sky-400"
+            >
+              Compare plans
+              <ArrowRight size={14} aria-hidden />
+            </Link>
+          }
+        >
           <div className="space-y-4 px-5 py-4">
             <div>
-              <div className="mb-1.5 flex justify-between text-sm">
-                <span className="text-slate-700">Mock APIs</span>
-                <span className="tabular-nums text-slate-500">
-                  {mockApis ? `${count} of ${MAX_MOCK_APIS}` : "–"}
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-label="Mock APIs used"
-                aria-valuemin={0}
-                aria-valuemax={MAX_MOCK_APIS}
-                aria-valuenow={mockApis ? count : undefined}
-                className="h-2 overflow-hidden rounded-full bg-slate-100"
-              >
-                <div
-                  className={`h-full rounded-full ${
-                    count >= MAX_MOCK_APIS ? "bg-red-500" : "bg-emerald-500"
-                  }`}
-                  style={{
-                    width: `${(Math.min(count, MAX_MOCK_APIS) / MAX_MOCK_APIS) * 100}%`,
-                  }}
-                />
-              </div>
-              {mockApis && count >= MAX_MOCK_APIS && (
+              <MockApiMeter count={mockApis ? count : null} />
+              {full && (
                 <p className="mt-2 text-xs text-slate-500">
                   Delete one on the Mock APIs page to make another.
                 </p>
               )}
             </div>
             <div className="flex flex-col gap-2">
-              {count < MAX_MOCK_APIS && (
+              {!full && (
                 <Button asChild variant="outline" className="justify-start">
                   <Link href="/app/mock-apis/new">
                     <Plus size={16} className="mr-2" aria-hidden />

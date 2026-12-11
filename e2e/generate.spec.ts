@@ -246,7 +246,7 @@ test("says when the owner already has 5 Mock APIs", async ({ page }) => {
   await popup(page).getByLabel("Name").fill("One too many");
   await submit(page).click();
   await expect(popup(page).getByRole("alert")).toHaveText(
-    "You already have 5 Mock APIs, which is the limit. Delete one to make room."
+    "You already have 5 Mock APIs, the most the Free plan allows. Delete one to make room."
   );
   expect(await savedMockApis()).toHaveLength(5);
 });

@@ -90,3 +90,16 @@ export const readUsers = (): Record<string, unknown>[] =>
 
 export const removeDatabase = () =>
   docker(["rm", "--force", "--volumes", CONTAINER]);
+
+/** Puts someone on a plan, the way a person running RestPad would. Registers
+ * them first if they aren't yet. Takes the token the fake Supabase issued. */
+export const setPlan = (token: string, plan: "FREE" | "STARTER" | "PREMIUM") => {
+  const { sub, email } = JSON.parse(
+    Buffer.from(token.split(".")[1], "base64url").toString()
+  );
+  runSql(`
+    INSERT INTO users (user_id, email, full_name, plan)
+    VALUES ('${sub}', '${email}', 'Test User', '${plan}')
+    ON CONFLICT (user_id) DO UPDATE SET plan = EXCLUDED.plan;
+  `);
+};
