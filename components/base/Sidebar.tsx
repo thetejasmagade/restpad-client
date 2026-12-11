@@ -65,7 +65,7 @@ const menus: Menus = [
     id: 8,
     name: "Settings",
     icon: "/menu-icons/settings.svg",
-    to: "",
+    to: "/app/settings",
   },
 ];
 
@@ -112,7 +112,9 @@ export const Sidebar = (props: Props) => {
             return i > 4 ? (
               <Link onClick={props.handleSidebar} href={menu.to} key={i}>
                 <li
-                  className={`menu cursor-pointer my-2 hover:bg-[#344054] pl-4`}
+                  className={`menu cursor-pointer my-2 hover:bg-[#344054] pl-4 ${
+                    menu.to && pathname == menu.to ? "active" : ""
+                  }`}
                   key={i}
                 >
                   <Image
