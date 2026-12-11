@@ -1,4 +1,5 @@
 import { useState } from "react";
+import confetti from "canvas-confetti";
 import {
   Dialog,
   DialogContent,
@@ -20,13 +21,30 @@ interface Props {
   onClosed(): void;
 }
 
+/** Two bursts from the bottom corners, over the popup. */
+const celebrate = () => {
+  const shared = {
+    particleCount: 80,
+    spread: 60,
+    startVelocity: 55,
+    // Above the popup and its overlay.
+    zIndex: 1000,
+    disableForReducedMotion: true,
+  };
+  confetti({ ...shared, angle: 60, origin: { x: 0, y: 0.9 } });
+  confetti({ ...shared, angle: 120, origin: { x: 1, y: 0.9 } });
+};
+
 /** Asks for a name and Allowed Domains, then shows the new Mock API. */
 export const GenerateDialog = ({ draft, onClose, onClosed }: Props) => {
   const { busy, error, run } = useBusyAction();
   const [mockApi, setMockApi] = useState<MockApi | null>(null);
 
   const create = (settings: MockApiSettings) =>
-    run(async () => setMockApi(await createMockApi(settings, draft)));
+    run(async () => {
+      setMockApi(await createMockApi(settings, draft));
+      celebrate();
+    });
 
   return (
     // Closing while busy would hide the result.
