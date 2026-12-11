@@ -85,7 +85,7 @@ export default function RootLayout({
         // The window never scrolls: the sidebar and navbar stay in place and
         // only the main content scrolls.
         <div className="flex h-dvh overflow-hidden">
-          <Sidebar visible={isSidebarOpen} handleSidebar={sidebarHandler} />
+          <Sidebar visible={isSidebarOpen} onNavigate={closeSidebarHandler} />
           {/* Dims the page behind the open menu on smaller screens. */}
           {isSidebarOpen && (
             <div
@@ -98,7 +98,7 @@ export default function RootLayout({
             onClick={closeSidebarHandler}
             className="flex h-dvh w-full min-w-0 flex-col xl:w-[85vw]"
           >
-            <Navbar handleSidebar={sidebarHandler} />
+            <Navbar sidebarOpen={isSidebarOpen} handleSidebar={sidebarHandler} />
             <main className="min-h-0 flex-1 overflow-y-auto p-4">
               {children}
             </main>

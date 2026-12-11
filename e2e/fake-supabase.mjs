@@ -47,7 +47,7 @@ const toUser = (account) => ({
   user_metadata: {
     email: account.email,
     email_verified: true,
-    display_name: "Test User",
+    display_name: account.displayName ?? "Test User",
     plan: "FREE",
     first_login: account.firstLogin,
   },
@@ -130,7 +130,8 @@ const getUser = (req) => toUser(requireSession(req).account);
 
 const updateUser = (req, { password, data }) => {
   const { account } = requireSession(req);
-  if (data) account.firstLogin = data.first_login;
+  if (data && "first_login" in data) account.firstLogin = data.first_login;
+  if (data && "display_name" in data) account.displayName = data.display_name;
   if (password === undefined) return toUser(account);
   if (!/[a-z]/i.test(password) || !/\d/.test(password)) {
     throw new ApiError(
@@ -151,6 +152,17 @@ const updateUser = (req, { password, data }) => {
   return toUser(account);
 };
 
+const signOutHere = (req) => {
+  state.sessions.delete(requireSession(req).sessionId);
+};
+
+const signOutEverywhere = (req) => {
+  const { account } = requireSession(req);
+  for (const [id, accountId] of state.sessions) {
+    if (accountId === account.id) state.sessions.delete(id);
+  }
+};
+
 const signOutOthers = (req) => {
   const { sessionId, account } = requireSession(req);
   for (const [id, accountId] of state.sessions) {
@@ -166,6 +178,8 @@ const endpoints = {
   "GET /auth/v1/user": ["getUser", getUser],
   "PUT /auth/v1/user": ["updateUser", updateUser],
   "POST /auth/v1/logout?scope=others": ["signOutOthers", signOutOthers],
+  "POST /auth/v1/logout?scope=global": ["signOutEverywhere", signOutEverywhere],
+  "POST /auth/v1/logout?scope=local": ["signOutHere", signOutHere],
   "GET /rest/v1/Quotes?select=*": [
     "quotes",
     () => [{ id: 1, quote: "A quote from the fake." }],

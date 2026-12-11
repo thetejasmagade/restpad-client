@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, MouseEvent } from "react";
+import { useEffect, useRef, useState, MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Plus, Sparkles } from "lucide-react";
 import { Button } from "../ui/button";
@@ -12,11 +12,13 @@ import {
   MAX_COLUMNS,
   SAMPLE_RECORD_COUNT,
   makeSamples,
+  awaitsSamples,
   newColumnTitle,
   toMockApiDraft,
   validateColumns,
 } from "@/utils/mockApiColumns";
 import { findDatatype } from "@/utils/datatypes";
+import { loadFaker, loadedFaker } from "@/utils/faker";
 
 interface AddNewFieldFnTypes {}
 
@@ -30,6 +32,31 @@ export const ApiGeneratorParent = () => {
       samples: makeSamples(""),
     },
   ]);
+
+  // Fetch Faker while the user types the first title, so samples are
+  // usually ready by the time a datatype is picked.
+  useEffect(() => {
+    loadFaker();
+  }, []);
+
+  // Fills in samples chosen before Faker had loaded.
+  useEffect(() => {
+    if (!fields.some(awaitsSamples)) return;
+    let cancelled = false;
+    loadFaker().then((faker) => {
+      if (cancelled) return;
+      setFields((current) =>
+        current.map((field) =>
+          awaitsSamples(field)
+            ? { ...field, samples: makeSamples(field.datatype, faker) }
+            : field
+        )
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fields]);
 
   // The columns present at the last failed attempt. Columns added since then
   // show no errors until the next one.
@@ -46,7 +73,7 @@ export const ApiGeneratorParent = () => {
     checkedIds.includes(field.id) ? errors[i] : {}
   );
 
-  const generateHandler = (e: MouseEvent<HTMLButtonElement>) => {
+  const generateHandler = async (e: MouseEvent<HTMLButtonElement>) => {
     const firstInvalid = errors.findIndex((error) => error.name || error.type);
     if (firstInvalid !== -1) {
       // Render the messages first, so that focusing the control announces them.
@@ -57,7 +84,18 @@ export const ApiGeneratorParent = () => {
     }
     setCheckedIds([]);
     pressedButton.current = e.currentTarget;
-    setDraft(toMockApiDraft(fields));
+    // Never send empty samples, even when Generate beats Faker's download.
+    let ready = fields;
+    if (fields.some(awaitsSamples)) {
+      const faker = await loadFaker();
+      ready = fields.map((field) =>
+        awaitsSamples(field)
+          ? { ...field, samples: makeSamples(field.datatype, faker) }
+          : field
+      );
+      setFields(ready);
+    }
+    setDraft(toMockApiDraft(ready));
   };
 
   const addNewField = (options?: AddNewFieldFnTypes): void => {
@@ -99,7 +137,7 @@ export const ApiGeneratorParent = () => {
               ...el,
               datatype: value,
               type: findDatatype(value)?.type ?? "",
-              samples: makeSamples(value),
+              samples: makeSamples(value, loadedFaker()),
             }
           : el
       );
@@ -114,22 +152,16 @@ export const ApiGeneratorParent = () => {
     <div className="flex flex-col gap-5 xl:h-full">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-slate-900">API Builder</h2>
+          <h1 className="text-xl font-semibold text-slate-900">API Builder</h1>
           <p className="mt-1 text-sm text-slate-500">
             Add the columns your records need, check the sample data, then
             generate a Mock API.
           </p>
         </div>
-        <button
-          className="glow-on-hover"
-          type="button"
-          onClick={generateHandler}
-        >
-          <span className="flex items-center gap-2">
-            <Sparkles size={15} strokeWidth={2} aria-hidden />
-            Generate API
-          </span>
-        </button>
+        <Button type="button" onClick={generateHandler}>
+          <Sparkles size={15} strokeWidth={2} className="mr-2" aria-hidden />
+          Generate API
+        </Button>
       </div>
 
       <div className="grid gap-5 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[minmax(0,1fr)]">

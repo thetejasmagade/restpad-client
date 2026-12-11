@@ -1,67 +1,30 @@
-import { useRouter } from "next/navigation";
-import { createAvatar } from "@dicebear/core";
-import { lorelei } from "@dicebear/collection";
-import { supabase } from "@/utils/supabaseClient";
-import { useDefaultAppStore } from "@/store/useDefaultAppStore";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
-import Image from "next/image";
+import { Menu } from "lucide-react";
+import { AccountMenu } from "./AccountMenu";
 
 interface Props {
+  sidebarOpen: boolean;
   handleSidebar(): unknown;
 }
 
-export const Navbar = (props: Props) => {
-  const router = useRouter();
-  const { userInfo } = useDefaultAppStore();
-  const avatar = createAvatar(lorelei, {
-    seed: userInfo.fullName,
-    backgroundType: ["solid"],
-    backgroundColor: ["ebebeb"],
-  });
-
-  const avatarSvg = avatar.toDataUriSync();
-
-  const logOut = () => {
-    supabase.auth.signOut();
-    router.push("/auth");
-  };
-
-  return (
-    <nav>
-      <div className="bg-gray-50 flex items-center justify-between h-[6vh] xl:h-[8vh] px-4 py-1 border-b">
-        <button onClick={props.handleSidebar} className="block xl:hidden">
-          <Image
-            src="/menu-icons/hamburger.svg"
-            alt="hamburger"
-            width={24}
-            height={24}
-          />
-        </button>
-        <div className="search hidden md:block">
-          <Input
-            className="w-[381px] h-[34px] bg-[#efefef78] p-4 rounded-lg text-sm"
-            type="text"
-            placeholder="Search Something...."
-          />
-        </div>
-        <div className="actions-parent flex items-center">
-          <div className="name-plan-info flex flex-col mr-4">
-            <span className="text-[12px] text-[#344054] font-semibold">
-              {userInfo.fullName}
-            </span>
-            <span className="text-[10px] text-right text-red-500 ">
-              {userInfo.plan} Plan
-            </span>
-          </div>
-          <div className="avatar" onClick={logOut}>
-            <Avatar>
-              <AvatarImage src={avatarSvg} />
-              <AvatarFallback>TM</AvatarFallback>
-            </Avatar>
-          </div>
-        </div>
-      </div>
-    </nav>
-  );
-};
+export const Navbar = ({ sidebarOpen, handleSidebar }: Props) => (
+  <header
+    className="flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-gray-50 px-4"
+  >
+    <button
+      type="button"
+      onClick={(e) => {
+        // The page behind closes the menu on click; this button toggles it.
+        e.stopPropagation();
+        handleSidebar();
+      }}
+      aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+      aria-expanded={sidebarOpen}
+      className="-ml-2 rounded-md p-2 text-slate-600 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 xl:hidden"
+    >
+      <Menu size={22} aria-hidden />
+    </button>
+    <div className="ml-auto">
+      <AccountMenu />
+    </div>
+  </header>
+);

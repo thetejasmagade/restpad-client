@@ -1,5 +1,5 @@
-export default function Dashboard() {
-  return (
-    <h2>Hello From App</h2>
-  );
+import { Dashboard } from "@/components/dashboard/Dashboard";
+
+export default function DashboardPage() {
+  return <Dashboard />;
 }

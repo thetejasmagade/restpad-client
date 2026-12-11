@@ -149,10 +149,10 @@ export const AuthForm = () => {
           </Link>
         </div>
         <div className="mx-6 sm:mx-16 lg:mx-auto lg:w-[80%] lg:max-w-md">
-          <h1 className="text-3xl mb-2 font-bold text-[#232323]">
+          <h1 className="text-3xl mb-2 font-semibold tracking-tight text-slate-900">
             {isLogin ? "Sign in" : "Sign up"}
           </h1>
-          <h2 className="text-sm text-[#969696]" onClick={resetFields}>
+          <h2 className="text-sm text-slate-500" onClick={resetFields}>
             Please {isLogin ? "Sign in" : "Sign up"} to continue to your
             account.
           </h2>

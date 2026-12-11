@@ -4,18 +4,27 @@ import {
   MockApiDraft,
   SampleValue,
 } from "@/components/types";
+import type { Faker } from "@faker-js/faker";
 import { findDatatype } from "./datatypes";
 
 export const SAMPLE_RECORD_COUNT = 20;
 export const MAX_COLUMNS = 20;
 
-/** One value per sample record, all null when there is no datatype. */
-export const makeSamples = (datatypeId: string): SampleValue[] => {
+/** One value per sample record. All null when there is no datatype, or
+ * while Faker is still loading. */
+export const makeSamples = (
+  datatypeId: string,
+  faker: Faker | null = null
+): SampleValue[] => {
   const datatype = findDatatype(datatypeId);
   return Array.from({ length: SAMPLE_RECORD_COUNT }, () =>
-    datatype ? datatype.sample() : null
+    datatype && faker ? datatype.sample(faker) : null
   );
 };
+
+/** True when a column has a datatype but no samples yet. */
+export const awaitsSamples = (field: Field): boolean =>
+  field.datatype !== "" && field.samples.every((value) => value === null);
 
 /** "First Name" and "firstName" both give "first_name". The service derives
  * keys the same way, so a change here needs the same change there. */

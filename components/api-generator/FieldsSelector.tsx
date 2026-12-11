@@ -192,7 +192,7 @@ export const FieldsSelector = (props: ApiGeneratorComponentProps) => {
             <button
               type="button"
               aria-label={`Remove column ${i + 1}`}
-              className="mt-6 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-red-500 transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-red-500"
+              className="mt-6 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-red-500 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-red-500"
               disabled={props.fields.length === 1}
               onClick={() =>
                 props.fieldHandlerFn

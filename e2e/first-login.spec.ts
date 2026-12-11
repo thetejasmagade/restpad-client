@@ -24,7 +24,7 @@ test("a first login registers the user with the service", async ({
   await registered;
   await expect(page).toHaveURL("/app");
   await expect(
-    page.getByRole("heading", { name: "Hello From App" })
+    page.getByRole("heading", { name: "Dashboard", exact: true })
   ).toBeVisible();
 });
 
@@ -51,7 +51,7 @@ test("the app opens when registering the user fails", async ({
 
   await refused;
   await expect(
-    page.getByRole("heading", { name: "Hello From App" })
+    page.getByRole("heading", { name: "Dashboard", exact: true })
   ).toBeVisible();
 });
 
@@ -70,7 +70,7 @@ test("a first login that was already registered isn't repeated", async ({
       res.url() === `${FAKE_SUPABASE_URL}/auth/v1/user` &&
       res.request().method() === "PUT"
   );
-  const home = page.getByRole("heading", { name: "Hello From App" });
+  const home = page.getByRole("heading", { name: "Dashboard", exact: true });
 
   await signIn(page, EMAIL, PASSWORD);
   expect((await noted).status()).toBe(200);
