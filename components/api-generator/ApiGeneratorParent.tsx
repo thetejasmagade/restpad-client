@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, MouseEvent } from "react";
 import { flushSync } from "react-dom";
-import { Plus, Sparkles } from "lucide-react";
+import { ChevronLeft, Plus, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { Button } from "../ui/button";
 import { Field, MockApiDraft } from "../types";
 import * as Types from "@/components/types";
@@ -152,6 +153,13 @@ export const ApiGeneratorParent = () => {
     <div className="flex flex-col gap-5 xl:h-full">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          <Link
+            href="/app/mock-apis"
+            className="mb-1 inline-flex items-center gap-1 rounded text-sm text-slate-500 outline-none hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-slate-400"
+          >
+            <ChevronLeft size={14} aria-hidden />
+            Mock APIs
+          </Link>
           <h1 className="text-xl font-semibold text-slate-900">API Builder</h1>
           <p className="mt-1 text-sm text-slate-500">
             Add the columns your records need, check the sample data, then

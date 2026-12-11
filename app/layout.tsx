@@ -23,7 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${mono.variable}`}>
       <body className="font-sans">
-        <main>{children}</main>
+        {children}
         <Toaster richColors />
       </body>
     </html>

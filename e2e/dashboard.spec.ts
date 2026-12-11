@@ -22,7 +22,7 @@ test("a new account is shown how to make its first Mock API", async ({
     page.getByRole("progressbar", { name: "Mock APIs used" })
   ).toHaveAttribute("aria-valuenow", "0");
   await mockApis.getByRole("link", { name: "Open the API Builder" }).click();
-  await expect(page).toHaveURL("/app/api-builder");
+  await expect(page).toHaveURL("/app/mock-apis/new");
 });
 
 test("lists the Mock APIs and how many are left", async ({ page }) => {
@@ -39,10 +39,10 @@ test("lists the Mock APIs and how many are left", async ({ page }) => {
     "2 of 5"
   );
   await mockApis.getByRole("link", { name: "Manage" }).click();
-  await expect(page).toHaveURL("/app/services");
+  await expect(page).toHaveURL("/app/mock-apis");
 });
 
-test("the sidebar marks the current page and planned ones", async ({
+test("the sidebar groups services and marks the current page", async ({
   page,
 }) => {
   const nav = page.getByRole("navigation", { name: "Main" });
@@ -50,16 +50,55 @@ test("the sidebar marks the current page and planned ones", async ({
     "aria-current",
     "page"
   );
+  const services = nav.getByRole("list", { name: "Services" });
+  await expect(services.getByRole("listitem")).toHaveText([
+    "Mock APIs",
+    /Object Storage/,
+    /Cron Jobs/,
+    /Load Balancer/,
+  ]);
   // Planned pages are not links yet.
-  for (const name of ["Billing", "Reporting", "Users", "Support"]) {
+  for (const name of [
+    "Object Storage",
+    "Cron Jobs",
+    "Load Balancer",
+    "Billing",
+    "Usage",
+    "Team",
+    "Support",
+  ]) {
     await expect(nav.getByRole("link", { name })).toHaveCount(0);
     await expect(nav.getByText(name, { exact: true })).toBeVisible();
   }
-  await nav.getByRole("link", { name: "Services" }).click();
-  await expect(nav.getByRole("link", { name: "Services" })).toHaveAttribute(
-    "aria-current",
-    "page"
+  const mockApis = nav.getByRole("link", { name: "Mock APIs" });
+  await mockApis.click();
+  await expect(mockApis).toHaveAttribute("aria-current", "page");
+  // The builder belongs to Mock APIs.
+  await page.goto("/app/mock-apis/new");
+  await expect(mockApis).toHaveAttribute("aria-current", "page");
+});
+
+test("All services lists every service and opens the live ones", async ({
+  page,
+}) => {
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "All services" })
+    .click();
+  await expect(page).toHaveURL("/app/services");
+  const list = page.getByRole("main").getByRole("listitem");
+  await expect(list).toHaveCount(4);
+  await expect(list.filter({ hasText: "Cron Jobs" })).toContainText(
+    "Coming soon"
   );
+  await page.getByRole("link", { name: "Open Mock APIs" }).click();
+  await expect(page).toHaveURL("/app/mock-apis");
+});
+
+test("the old API Builder address still works", async ({ page }) => {
+  await page.goto("/app/api-builder");
+  await expect(page).toHaveURL("/app/mock-apis/new");
+  await expect(page.getByRole("heading", { name: "API Builder" })).toBeVisible();
 });
 
 test("the menu opens and closes on small screens", async ({ page }) => {
@@ -71,8 +110,8 @@ test("the menu opens and closes on small screens", async ({ page }) => {
   await expect(close).toHaveAttribute("aria-expanded", "true");
   await page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Services" })
+    .getByRole("link", { name: "Mock APIs" })
     .click();
-  await expect(page).toHaveURL("/app/services");
+  await expect(page).toHaveURL("/app/mock-apis");
   await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
 });

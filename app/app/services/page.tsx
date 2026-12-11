@@ -1,5 +1,5 @@
-import { MockApiList } from "@/components/mock-apis/MockApiList";
+import { AllServices } from "@/components/services/AllServices";
 
 export default function ServicesPage() {
-    return <MockApiList />;
+  return <AllServices />;
 }

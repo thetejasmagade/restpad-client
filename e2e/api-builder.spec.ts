@@ -3,6 +3,7 @@ import {
   chooseType,
   column,
   generate,
+  openBuilder,
   previewValues,
 } from "./api-builder";
 import { test, expect, signIn } from "./fixtures";
@@ -13,8 +14,7 @@ const PASSWORD = "old-password-1";
 test.beforeEach(async ({ page, supabase }) => {
   await supabase.createAccount(EMAIL, PASSWORD);
   await signIn(page, EMAIL, PASSWORD);
-  await page.goto("/app/api-builder");
-  await expect(page.getByRole("table")).toBeVisible();
+  await openBuilder(page);
 });
 
 test.describe("the preview", () => {
@@ -225,7 +225,7 @@ test("datatypes chosen before the sample data loads fill in, and Generate waits 
     await held;
     await route.continue();
   });
-  await page.goto("/app/api-builder");
+  await page.goto("/app/mock-apis/new");
   await expect(page.getByRole("table")).toBeVisible();
   await expect.poll(() => requested).toBe(true);
 

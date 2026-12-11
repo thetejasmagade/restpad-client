@@ -96,7 +96,7 @@ export default function RootLayout({
           )}
           <div
             onClick={closeSidebarHandler}
-            className="flex h-dvh w-full min-w-0 flex-col xl:w-[85vw]"
+            className="flex h-dvh w-full min-w-0 flex-1 flex-col"
           >
             <Navbar sidebarOpen={isSidebarOpen} handleSidebar={sidebarHandler} />
             <main className="min-h-0 flex-1 overflow-y-auto p-4">

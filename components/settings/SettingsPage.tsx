@@ -208,7 +208,7 @@ const PlanSection = () => {
           plan.
         </p>
         <Link
-          href="/app/services"
+          href="/app/mock-apis"
           className="rounded text-sm font-medium text-sky-700 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sky-400"
         >
           Manage Mock APIs

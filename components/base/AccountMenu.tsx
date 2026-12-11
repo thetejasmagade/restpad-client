@@ -61,7 +61,7 @@ export const AccountMenu = () => {
             Profile and settings
           </Link>
           <Link
-            href="/app/services"
+            href="/app/mock-apis"
             onClick={() => setOpen(false)}
             className={itemClass}
           >

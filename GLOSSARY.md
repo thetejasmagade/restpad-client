@@ -12,6 +12,10 @@ _Avoid_: Password recovery, forgot password (except as the label users click)
 A signed-in user replacing a password they still know. Distinct from a **Password Reset**, which never asks for the old password.
 _Avoid_: Password update, password reset
 
+**Service**:
+One product on the RestPad platform that a user runs under their account, such as Mock APIs. Planned: Object Storage, Cron Jobs, Load Balancer.
+_Avoid_: Using "service" for a single Mock API
+
 **Mock API**:
 A named, working API that a user generates from the **Columns** they chose. It starts with sample records and remembers the changes its callers make.
 _Avoid_: Service, project, endpoint
