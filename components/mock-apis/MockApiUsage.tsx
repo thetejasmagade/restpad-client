@@ -28,13 +28,13 @@ export const MockApiUsage = ({ mockApi }: { mockApi: MockApi }) => {
         <h3 className="text-xs font-medium uppercase tracking-wide text-slate-500">
           Endpoints
         </h3>
-        <ul className="mt-1.5 divide-y divide-slate-100 rounded-md border border-slate-200 text-sm">
+        <ul className="mt-1.5 divide-y divide-slate-100 overflow-hidden rounded-md border border-slate-200 text-sm">
           {ENDPOINTS.map(([method, suffix, description]) => (
             <li
               key={method + suffix}
-              className="px-3 py-2"
+              className="flex flex-col gap-1 px-3 py-2 sm:flex-row sm:items-center sm:gap-3"
             >
-              <code className="flex min-w-0 items-center gap-2 font-mono text-[13px]">
+              <code className="flex min-w-0 items-center gap-2 font-mono text-[13px] sm:w-64 sm:shrink-0">
                 <span
                   className={`w-16 shrink-0 rounded px-1.5 py-0.5 text-center text-xs font-semibold ring-1 ring-inset ${METHOD_COLOURS[method]}`}
                 >
@@ -45,7 +45,7 @@ export const MockApiUsage = ({ mockApi }: { mockApi: MockApi }) => {
                   {suffix}
                 </span>
               </code>
-              <span className="mt-1 block pl-[4.5rem] text-slate-500">
+              <span className="pl-[4.5rem] text-slate-500 sm:pl-0">
                 {description}
               </span>
             </li>

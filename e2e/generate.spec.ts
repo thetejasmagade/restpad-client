@@ -250,3 +250,26 @@ test("says when the owner already has 5 Mock APIs", async ({ page }) => {
   );
   expect(await savedMockApis()).toHaveLength(5);
 });
+
+test("Done closes the popup and leads to the Services page too", async ({
+  page,
+}) => {
+  await fillColumns(page);
+  await openPopup(page);
+  await popup(page).getByLabel("Name").fill("People");
+  await submit(page).click();
+  await expect(popup(page)).toHaveAccessibleName("People is ready");
+  await expect(popup(page)).toContainText("20 records and 3 columns");
+
+  await popup(page).getByRole("button", { name: "Done" }).click();
+  await expect(popup(page)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Generate API" })).toBeFocused();
+
+  await generate(page);
+  await popup(page).getByLabel("Name").fill("People 2");
+  await submit(page).click();
+  await expect(popup(page)).toHaveAccessibleName("People 2 is ready");
+  await popup(page).getByRole("link", { name: "Go to Services" }).click();
+  await expect(page).toHaveURL(/\/app\/services$/);
+  await expect(page.getByText("People 2", { exact: true })).toBeVisible();
+});
