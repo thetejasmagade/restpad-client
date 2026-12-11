@@ -100,7 +100,7 @@ const MenuList = ({
             >
               {icon}
               <span>{menu.name}</span>
-              <span className="ml-auto rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400 ring-1 ring-inset ring-slate-600">
+              <span className="ml-auto rounded px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-400 ring-1 ring-inset ring-slate-600">
                 <span aria-hidden>Soon</span>
                 <span className="sr-only">coming soon</span>
               </span>

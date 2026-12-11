@@ -10,10 +10,10 @@ export const PasswordResetPanel = (props: Types.PasswordResetPanelProps) => {
         </Link>
       </div>
       <div className="mx-6 sm:mx-16 lg:mx-auto lg:w-[80%] lg:max-w-md">
-        <h1 className="text-3xl mb-2 font-bold text-[#232323]">
+        <h1 className="text-3xl mb-2 font-semibold tracking-tight text-slate-900">
           {props.title}
         </h1>
-        <p className="text-sm text-[#969696]">{props.description}</p>
+        <p className="text-sm text-slate-500">{props.description}</p>
         {props.children}
         <div className="mt-4 text-center text-sm">
           <Link href="/auth" className="text-primary hover:text-orange-900">

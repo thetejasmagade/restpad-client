@@ -28,7 +28,7 @@ const TYPE_COLOURS: Record<string, string> = {
 /** How a value of each datatype looks in the preview. */
 const cellClass = (type?: string, value?: unknown) =>
   type === "number"
-    ? "font-mono tabular-nums text-slate-700"
+    ? "tabular-nums text-slate-700"
     : type === "boolean"
     ? `font-mono ${value ? "text-emerald-700" : "text-slate-500"}`
     : "text-slate-800";
@@ -145,7 +145,7 @@ export const DataPreviewTable = (props: ApiGeneratorComponentProps) => {
                     key={cell.id}
                     className={`overflow-hidden whitespace-nowrap py-2.5 ${
                       cell.column.id === "id"
-                        ? "font-mono text-slate-400"
+                        ? "tabular-nums text-slate-500"
                         : cellClass(
                             (cell.column.columnDef.meta as { type?: string })?.type,
                             cell.getValue()
