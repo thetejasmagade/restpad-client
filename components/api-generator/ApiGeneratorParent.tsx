@@ -16,6 +16,7 @@ import {
   toMockApiDraft,
   validateColumns,
 } from "@/utils/mockApiColumns";
+import { findDatatype } from "@/utils/datatypes";
 
 interface AddNewFieldFnTypes {}
 
@@ -23,6 +24,7 @@ export const ApiGeneratorParent = () => {
   const [fields, setFields] = useState<Array<Field>>([
     {
       id: (Math.random() + 1).toString(36).substring(7),
+      datatype: "",
       type: "",
       name: "Column 1",
       samples: makeSamples(""),
@@ -63,6 +65,7 @@ export const ApiGeneratorParent = () => {
       ...fields,
       {
         id: (Math.random() + 1).toString(36).substring(7),
+        datatype: "",
         type: "",
         name: newColumnTitle(fields),
         samples: makeSamples(""),
@@ -91,7 +94,14 @@ export const ApiGeneratorParent = () => {
       });
     } else if (handlerType === Types.ValueTypes.Type) {
       temp = temp.map((el) =>
-        el.id === id ? { ...el, type: value, samples: makeSamples(value) } : el
+        el.id === id
+          ? {
+              ...el,
+              datatype: value,
+              type: findDatatype(value)?.type ?? "",
+              samples: makeSamples(value),
+            }
+          : el
       );
     } else if (handlerType === Types.ValueTypes.RemoveField) {
       if(temp.length > 1) temp = temp.filter((el) => (el.id != id));
