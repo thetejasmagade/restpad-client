@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { MockApi } from "@/components/types";
 import { deleteMockApi, listMockApis, regenerateApiKey } from "@/utils/mockApis";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { SHOW_MOCK_API_EVENT } from "./events";
 import { EditDialog } from "./EditDialog";
 import { MockApiDetails } from "./MockApiDetails";
 import { MockApiUsage } from "./MockApiUsage";
@@ -68,6 +69,28 @@ export const MockApiList = () => {
     load();
   }, []);
 
+  // Search links to a card as #mock-api-<id>. Show it once the list is in,
+  // and again when search picks another card while this page is open.
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => {
+    const show = () => {
+      const id = window.location.hash.replace(/^#mock-api-/, "");
+      setShown(id && id !== window.location.hash ? id : null);
+    };
+    show();
+    window.addEventListener(SHOW_MOCK_API_EVENT, show);
+    return () => window.removeEventListener(SHOW_MOCK_API_EVENT, show);
+  }, []);
+  useEffect(() => {
+    if (!shown || !mockApis) return;
+    const card = document.getElementById(`mock-api-${shown}`);
+    if (!card) return;
+    card.scrollIntoView({ block: "start", behavior: "smooth" });
+    card.focus({ preventScroll: true });
+    const timer = setTimeout(() => setShown(null), 2500);
+    return () => clearTimeout(timer);
+  }, [shown, mockApis]);
+
   const replace = (changed: MockApi) =>
     setMockApis(
       (current) =>
@@ -109,7 +132,7 @@ export const MockApiList = () => {
         </div>
         {mockApis && mockApis.length > 0 && (
           <Button asChild size="sm">
-            <Link href="/app/api-builder">
+            <Link href="/app/mock-apis/new">
               <Plus size={16} className="mr-1.5" aria-hidden />
               New Mock API
             </Link>
@@ -149,7 +172,7 @@ export const MockApiList = () => {
               You don&apos;t have any Mock APIs yet.
             </span>{" "}
             <Link
-              href="/app/api-builder"
+              href="/app/mock-apis/new"
               className="mt-2 inline-block font-medium text-blue-700 underline-offset-4 hover:underline"
             >
               Generate one in the API Builder
@@ -161,8 +184,14 @@ export const MockApiList = () => {
           {mockApis.map((mockApi) => (
             <article
               key={mockApi.id}
+              id={`mock-api-${mockApi.id}`}
+              tabIndex={-1}
               aria-labelledby={`${mockApi.id}_name`}
-              className="min-w-0 rounded-lg border border-slate-200 bg-white shadow-sm"
+              className={`min-w-0 scroll-mt-4 rounded-lg border bg-white shadow-sm outline-none transition-shadow duration-500 ${
+                shown === mockApi.id
+                  ? "border-slate-400 ring-2 ring-slate-300"
+                  : "border-slate-200"
+              }`}
             >
               <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
                 <div className="min-w-0">

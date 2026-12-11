@@ -39,9 +39,9 @@ export async function AuthSplitLayout({
   return (
     <>
       <div className="flex min-h-dvh">
-        <div className="mx-auto w-full max-w-lg lg:max-w-none lg:w-[40%]">
+        <main className="mx-auto w-full max-w-lg lg:max-w-none lg:w-[40%]">
           {children}
-        </div>
+        </main>
         {/* The quote is decoration, so phones and tablets skip it. */}
         <div className="hidden lg:block lg:w-[60%] min-h-dvh bg-slate-100">
           <AuthQuotes quote={quote} />

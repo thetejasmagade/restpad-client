@@ -1,5 +1,6 @@
 import { Menu } from "lucide-react";
 import { AccountMenu } from "./AccountMenu";
+import { GlobalSearch } from "./GlobalSearch";
 
 interface Props {
   sidebarOpen: boolean;
@@ -23,8 +24,9 @@ export const Navbar = ({ sidebarOpen, handleSidebar }: Props) => (
     >
       <Menu size={22} aria-hidden />
     </button>
-    <div className="ml-auto">
-      <AccountMenu />
+    <div className="flex flex-1 justify-end md:justify-start">
+      <GlobalSearch />
     </div>
+    <AccountMenu />
   </header>
 );

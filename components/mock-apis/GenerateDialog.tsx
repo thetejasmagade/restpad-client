@@ -121,18 +121,18 @@ const Ready = ({ mockApi }: { mockApi: MockApi }) => (
       <p className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
         <KeyRound size={16} className="mt-0.5 shrink-0" aria-hidden />
         Keep the API Key private: anyone who has it can change your records.
-        You can regenerate it on the Services page.
+        You can regenerate it on the Mock APIs page.
       </p>
       <MockApiUsage mockApi={mockApi} />
     </div>
 
     <div className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-center text-xs text-slate-500 sm:text-left">
-        You can find these details again on the Services page.
+        You can find these details again on the Mock APIs page.
       </p>
       <div className="flex gap-2">
         <Button asChild variant="outline" className="flex-1 sm:flex-none">
-          <Link href="/app/services">Go to Services</Link>
+          <Link href="/app/mock-apis">Go to Mock APIs</Link>
         </Button>
         <DialogClose asChild>
           <Button className="flex-1 sm:flex-none">Done</Button>

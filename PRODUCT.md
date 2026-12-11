@@ -40,11 +40,14 @@ Users work with RestPad next to their editor and browser dev tools. They copy th
 - Sign up, sign in, Password Reset and Password Change through Supabase Auth.
 - API Builder: up to 20 Columns, each with a title, a generated key and one of 47 datatypes. The preview shows 20 sample records.
 - A Mock API has a 5-character id in its URL, one API Key, and Allowed Domains (`*` allows every website). Endpoints: list (with `_page`, `_limit` and column filters), create, get, replace, update and delete records.
-- Services page lists Mock APIs with edit, regenerate key, delete, endpoints, and sample requests in JavaScript, cURL, Python, Java, Go, PHP, Ruby and C#.
+- Navigation is organised by Service: Dashboard and All services, then a Services group (Mock APIs live; Object Storage, Cron Jobs and Load Balancer planned) and an Account group (Billing, Usage, Team, Support planned; Settings live).
+- Mock APIs (`/app/mock-apis`) lists Mock APIs with edit, regenerate key, delete, endpoints, and sample requests in JavaScript, cURL, Python, Java, Go, PHP, Ruby and C#. The API Builder lives inside it at `/app/mock-apis/new`.
+- All services (`/app/services`) lists every Service, live or planned.
+- Global search (top bar, or Ctrl+K / ⌘K) finds pages, Mock APIs (by name, id, path or column) and planned Services.
 - Profile and settings: name, plan usage, Password Change, sign out here or everywhere.
 - Limits per owner: 5 Mock APIs, 20 Columns and 1,000 records per Mock API.
 - Plans exist as FREE, STARTER and PREMIUM. Only FREE is in use; paid plan contents and prices are undecided.
-- Billing, Reporting, Users, Support and the Dashboard are placeholders in the sidebar with no product decided yet.
+- Billing, Usage, Team and Support are placeholders in the sidebar with no product decided yet.
 - Stack: Next.js 14 app router, Tailwind, shadcn/ui, hosted on Netlify; Go service on Render with Postgres.
 - Terminology follows `GLOSSARY.md` (Mock API, Column, Allowed Domain, API Key, Password Reset, Password Change).
 

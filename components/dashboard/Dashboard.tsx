@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 
 // The service's limit for every owner.
 const MAX_MOCK_APIS = 5;
-// The newest few; the rest are on the Services page.
+// The newest few; the rest are on the Mock APIs page.
 const SHOWN = 4;
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -59,7 +59,7 @@ const FirstSteps = () => (
       ))}
     </ol>
     <Button asChild className="mt-5">
-      <Link href="/app/api-builder">Open the API Builder</Link>
+      <Link href="/app/mock-apis/new">Open the API Builder</Link>
     </Button>
   </div>
 );
@@ -147,7 +147,7 @@ export const Dashboard = () => {
           action={
             mockApis && mockApis.length > 0 ? (
               <Link
-                href="/app/services"
+                href="/app/mock-apis"
                 className="inline-flex items-center gap-1 rounded text-sm font-medium text-sky-700 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sky-400"
               >
                 {mockApis.length > SHOWN
@@ -189,14 +189,14 @@ export const Dashboard = () => {
               </div>
               {mockApis && count >= MAX_MOCK_APIS && (
                 <p className="mt-2 text-xs text-slate-500">
-                  Delete one on the Services page to make another.
+                  Delete one on the Mock APIs page to make another.
                 </p>
               )}
             </div>
             <div className="flex flex-col gap-2">
               {count < MAX_MOCK_APIS && (
                 <Button asChild variant="outline" className="justify-start">
-                  <Link href="/app/api-builder">
+                  <Link href="/app/mock-apis/new">
                     <Plus size={16} className="mr-2" aria-hidden />
                     New Mock API
                   </Link>

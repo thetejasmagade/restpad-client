@@ -7,7 +7,7 @@ import { SERVICE_URL } from "./urls";
 const EMAIL = "ada@example.com";
 const PASSWORD = "old-password-1";
 
-/** One Mock API on the Services page. */
+/** One Mock API on the Mock APIs page. */
 const card = (page: Page, name: string) =>
   page.getByRole("article", { name, exact: true });
 
@@ -22,12 +22,12 @@ test.beforeEach(async ({ page, supabase }) => {
 test("an owner with no Mock APIs is sent to the API Builder", async ({
   page,
 }) => {
-  await page.goto("/app/services");
+  await page.goto("/app/mock-apis");
   await expect(page.getByText("You don't have any Mock APIs yet.")).toBeVisible();
   await page
     .getByRole("link", { name: "Generate one in the API Builder" })
     .click();
-  await expect(page).toHaveURL("/app/api-builder");
+  await expect(page).toHaveURL("/app/mock-apis/new");
 });
 
 test("lists the owner's Mock APIs, newest first", async ({ page }) => {
@@ -37,7 +37,7 @@ test("lists the owner's Mock APIs, newest first", async ({ page }) => {
     allowed_domains: ["example.com", "localhost:3000"],
   });
 
-  await page.goto("/app/services");
+  await page.goto("/app/mock-apis");
   await expect(page.getByRole("article")).toHaveCount(2);
   await expect(page.getByRole("article").first()).toHaveAccessibleName("Newer");
   const details = card(page, "Newer");
@@ -60,7 +60,7 @@ test("shows how to call each Mock API", async ({ page, context }) => {
     name: "Restricted",
     allowed_domains: ["example.com"],
   });
-  await page.goto("/app/services");
+  await page.goto("/app/mock-apis");
   for (const name of ["Open", "Restricted"]) {
     await card(page, name).getByText("Endpoints and sample request").click();
   }
@@ -93,7 +93,7 @@ test("a failed list can be loaded again", async ({ page }) => {
       json: { status: "error", message: "The service is resting." },
     })
   );
-  await page.goto("/app/services");
+  await page.goto("/app/mock-apis");
   await expect(page.getByText("The service is resting.")).toBeVisible();
   await expect(page.getByText("You don't have any Mock APIs yet.")).toBeHidden();
 
@@ -104,7 +104,7 @@ test("a failed list can be loaded again", async ({ page }) => {
 
 test("edits the name and Allowed Domains", async ({ page }) => {
   const { id, api_key } = await createMockApi(token);
-  await page.goto("/app/services");
+  await page.goto("/app/mock-apis");
   await card(page, "People").getByRole("button", { name: "Edit" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleName("Edit People");
@@ -149,7 +149,7 @@ test("editing from a stale tab keeps changes made elsewhere", async ({
   const changeElsewhere = (body: object) =>
     call("PATCH", `${MOCK_APIS}/${id}`, { token, body });
   const dialog = page.getByRole("dialog");
-  await page.goto("/app/services");
+  await page.goto("/app/mock-apis");
 
   await card(page, "People").getByRole("button", { name: "Edit" }).click();
   await changeElsewhere({ allowed_domains: ["example.com"] });
@@ -174,7 +174,7 @@ test("regenerates the API Key, but only once confirmed", async ({ page }) => {
   const { id, api_key } = await createMockApi(token);
   const statusWith = async (key: string) =>
     (await call("GET", `/${id}/data`, { key })).status;
-  await page.goto("/app/services");
+  await page.goto("/app/mock-apis");
   const people = card(page, "People");
   const dialog = page.getByRole("alertdialog");
 
@@ -203,7 +203,7 @@ test("deletes a Mock API, but only once confirmed", async ({ page }) => {
   await createMockApi(token, { name: "Other" });
   const status = async () =>
     (await call("GET", `/${id}/data`, { key: api_key })).status;
-  await page.goto("/app/services");
+  await page.goto("/app/mock-apis");
   const dialog = page.getByRole("alertdialog");
 
   await card(page, "People").getByRole("button", { name: "Delete" }).click();
@@ -246,7 +246,7 @@ test("another owner can't see or change them", async ({
 
   const gracesPage = await newDevice();
   await signIn(gracesPage, "grace@example.com", PASSWORD);
-  await gracesPage.goto("/app/services");
+  await gracesPage.goto("/app/mock-apis");
   await expect(card(gracesPage, "Grace's own")).toBeVisible();
   await expect(gracesPage.getByRole("article")).toHaveCount(1);
 
@@ -263,7 +263,7 @@ test("another owner can't see or change them", async ({
     });
     expect(refused.status).toBe(404);
   }
-  await page.goto("/app/services");
+  await page.goto("/app/mock-apis");
   await expect(
     card(page, "People").getByText(api_key, { exact: true })
   ).toBeVisible();
@@ -271,7 +271,7 @@ test("another owner can't see or change them", async ({
 
 test("a signed-out visitor is sent to sign in", async ({ newDevice }) => {
   const page = await newDevice();
-  for (const path of ["/app/services", "/app/api-builder"]) {
+  for (const path of ["/app/mock-apis", "/app/mock-apis/new"]) {
     await page.goto(path);
     await expect(page).toHaveURL("/auth");
   }
@@ -303,10 +303,10 @@ test("an action after the session has ended leads to signing in", async ({
   };
 
   for (const [path, ready, act] of [
-    ["/app/services", card(page, "People"), edit],
-    ["/app/services", card(page, "People"), () => confirm("Regenerate key")],
-    ["/app/services", card(page, "People"), () => confirm("Delete")],
-    ["/app/api-builder", page.getByRole("table"), generateOne],
+    ["/app/mock-apis", card(page, "People"), edit],
+    ["/app/mock-apis", card(page, "People"), () => confirm("Regenerate key")],
+    ["/app/mock-apis", card(page, "People"), () => confirm("Delete")],
+    ["/app/mock-apis/new", page.getByRole("table"), generateOne],
   ] as const) {
     await page.goto(path);
     await expect(ready).toBeVisible();

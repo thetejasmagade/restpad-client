@@ -4,6 +4,7 @@ import {
   chooseType,
   column,
   generate,
+  openBuilder,
   previewValues,
 } from "./api-builder";
 import { test, expect, signIn } from "./fixtures";
@@ -43,8 +44,7 @@ const openPopup = async (page: Page) => {
 test.beforeEach(async ({ page, supabase }) => {
   await supabase.createAccount(EMAIL, PASSWORD);
   await signIn(page, EMAIL, PASSWORD);
-  await page.goto("/app/api-builder");
-  await expect(page.getByRole("table")).toBeVisible();
+  await openBuilder(page);
 });
 
 test("generates a working Mock API from the preview", async ({
@@ -251,7 +251,7 @@ test("says when the owner already has 5 Mock APIs", async ({ page }) => {
   expect(await savedMockApis()).toHaveLength(5);
 });
 
-test("Done closes the popup and leads to the Services page too", async ({
+test("Done closes the popup and leads to the Mock APIs page too", async ({
   page,
 }) => {
   await fillColumns(page);
@@ -269,7 +269,7 @@ test("Done closes the popup and leads to the Services page too", async ({
   await popup(page).getByLabel("Name").fill("People 2");
   await submit(page).click();
   await expect(popup(page)).toHaveAccessibleName("People 2 is ready");
-  await popup(page).getByRole("link", { name: "Go to Services" }).click();
-  await expect(page).toHaveURL(/\/app\/services$/);
+  await popup(page).getByRole("link", { name: "Go to Mock APIs" }).click();
+  await expect(page).toHaveURL(/\/app\/mock-apis$/);
   await expect(page.getByText("People 2", { exact: true })).toBeVisible();
 });

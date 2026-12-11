@@ -32,3 +32,13 @@ export const previewValues = (page: Page, position: number) =>
     .getByRole("table")
     .locator(`tbody tr td:nth-child(${position + 1})`)
     .allInnerTexts();
+
+/** Opens the API Builder once its sample data library has loaded. It loads
+ * after the page (see utils/faker.ts), so samples for a datatype chosen
+ * sooner arrive a moment later. The dev server names the chunk after it. */
+export const openBuilder = async (page: Page) => {
+  const sampleData = page.waitForResponse(/faker/);
+  await page.goto("/app/mock-apis/new");
+  await expect(page.getByRole("table")).toBeVisible();
+  await sampleData;
+};
