@@ -72,13 +72,13 @@ export const MockApiList = () => {
     <section>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2
+          <h1
             ref={heading}
             tabIndex={-1}
             className="text-xl font-semibold text-slate-900 outline-none"
           >
             Your Mock APIs
-          </h2>
+          </h1>
           <p className="mt-1 text-sm text-slate-500">
             Call these from your app with their URL and API Key.
           </p>

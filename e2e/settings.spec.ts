@@ -20,7 +20,10 @@ test.describe("account menu", () => {
     await expect(accountMenu(page)).toContainText("Test User");
     await accountMenu(page).click();
     await expect(page.getByRole("dialog")).toContainText(EMAIL);
-    await page.getByRole("link", { name: "Profile and settings" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("link", { name: "Profile and settings" })
+      .click();
     await expect(page).toHaveURL("/app/settings");
     await expect(
       page.getByRole("heading", { name: "Profile and settings" })
@@ -37,7 +40,10 @@ test.describe("account menu", () => {
   });
 
   test("the sidebar links to the settings", async ({ page }) => {
-    await page.getByRole("link", { name: "Settings" }).click();
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Settings", exact: true })
+      .click();
     await expect(page).toHaveURL("/app/settings");
   });
 });

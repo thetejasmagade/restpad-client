@@ -114,22 +114,16 @@ export const ApiGeneratorParent = () => {
     <div className="flex flex-col gap-5 xl:h-full">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-slate-900">API Builder</h2>
+          <h1 className="text-xl font-semibold text-slate-900">API Builder</h1>
           <p className="mt-1 text-sm text-slate-500">
             Add the columns your records need, check the sample data, then
             generate a Mock API.
           </p>
         </div>
-        <button
-          className="glow-on-hover"
-          type="button"
-          onClick={generateHandler}
-        >
-          <span className="flex items-center gap-2">
-            <Sparkles size={15} strokeWidth={2} aria-hidden />
-            Generate API
-          </span>
-        </button>
+        <Button type="button" onClick={generateHandler}>
+          <Sparkles size={15} strokeWidth={2} className="mr-2" aria-hidden />
+          Generate API
+        </Button>
       </div>
 
       <div className="grid gap-5 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[minmax(0,1fr)]">

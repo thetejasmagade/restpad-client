@@ -36,7 +36,7 @@ const signIn = async (page: Page, password: string) => {
 
 const expectInApp = async (page: Page) => {
   await expect(page).toHaveURL("/app");
-  await expect(heading(page, "Hello From App")).toBeVisible();
+  await expect(heading(page, "Dashboard")).toBeVisible();
 };
 
 const expectSignedOut = async (page: Page) => {

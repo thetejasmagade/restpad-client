@@ -1,32 +1,30 @@
-import { Input } from "@/components/ui/input";
-import Image from "next/image";
+import { Menu } from "lucide-react";
 import { AccountMenu } from "./AccountMenu";
 
 interface Props {
+  sidebarOpen: boolean;
   handleSidebar(): unknown;
 }
 
-export const Navbar = (props: Props) => {
-  return (
-    <nav>
-      <div className="bg-gray-50 flex items-center justify-between h-[6vh] xl:h-[8vh] px-4 py-1 border-b">
-        <button onClick={props.handleSidebar} className="block xl:hidden">
-          <Image
-            src="/menu-icons/hamburger.svg"
-            alt="hamburger"
-            width={24}
-            height={24}
-          />
-        </button>
-        <div className="search hidden md:block">
-          <Input
-            className="w-[381px] h-[34px] bg-[#efefef78] p-4 rounded-lg text-sm"
-            type="text"
-            placeholder="Search Something...."
-          />
-        </div>
-        <AccountMenu />
-      </div>
-    </nav>
-  );
-};
+export const Navbar = ({ sidebarOpen, handleSidebar }: Props) => (
+  <header
+    className="flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-gray-50 px-4"
+  >
+    <button
+      type="button"
+      onClick={(e) => {
+        // The page behind closes the menu on click; this button toggles it.
+        e.stopPropagation();
+        handleSidebar();
+      }}
+      aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+      aria-expanded={sidebarOpen}
+      className="-ml-2 rounded-md p-2 text-slate-600 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 xl:hidden"
+    >
+      <Menu size={22} aria-hidden />
+    </button>
+    <div className="ml-auto">
+      <AccountMenu />
+    </div>
+  </header>
+);
