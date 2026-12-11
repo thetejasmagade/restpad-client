@@ -79,7 +79,7 @@ export const SampleRequests = ({ mockApi }: { mockApi: MockApi }) => {
                 <Tabs.Trigger
                   key={id}
                   value={id}
-                  className="shrink-0 border-b-2 border-transparent px-3 py-2.5 text-xs font-medium text-slate-400 outline-none transition-colors hover:text-slate-200 focus-visible:bg-slate-800 data-[state=active]:border-sky-400 data-[state=active]:text-white"
+                  className="shrink-0 border-b-2 border-transparent px-3 py-2.5 text-xs font-medium text-slate-400 outline-none transition-colors hover:text-slate-200 focus-visible:bg-slate-800 data-[state=active]:border-orange-400 data-[state=active]:text-white"
                 >
                   {label}
                 </Tabs.Trigger>

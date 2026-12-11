@@ -15,13 +15,13 @@ export default function VerifyMailModal(props: Types.VerifyMailModal) {
   return (
     <>
       <AlertDialog open={props.isModalOpen}>
-        <AlertDialogContent className="bg-[#dbdfff]">
+        <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-blue-700">
+            <AlertDialogTitle>
               Verify Your Email
             </AlertDialogTitle>
             <AlertDialogDescription className="text-black">
-              A verification email has been sent to the <span className="font-bold text-blue-800">{props.email}</span> you provided
+              A verification email has been sent to the <span className="font-semibold">{props.email}</span> you provided
               during registration. Please follow the instructions in the email
               to complete the verification process.
             </AlertDialogDescription>

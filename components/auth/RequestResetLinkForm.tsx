@@ -58,7 +58,7 @@ export const RequestResetLinkForm = () => {
           type="button"
           onClick={requestLink}
           disabled={loading || secondsLeft > 0}
-          className="mt-6 w-full bg-[#2a4680] hover:bg-blue-950"
+          className="mt-6 w-full bg-primary hover:bg-primary/90"
         >
           {loading
             ? "Sending..."
@@ -86,12 +86,12 @@ export const RequestResetLinkForm = () => {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="mt-2 mb-8 w-full border-2 bg-gray-50 border-gray-300 focus:border-blue-800"
+          className="mt-2 mb-8 w-full border-2 bg-gray-50 border-gray-300 focus:border-primary"
         />
         <Button
           type="submit"
           disabled={loading || !email.trim()}
-          className="w-full bg-[#2a4680] hover:bg-blue-950"
+          className="w-full bg-primary hover:bg-primary/90"
         >
           {loading ? "Sending..." : "Send reset link"}
         </Button>

@@ -51,7 +51,7 @@ export const MockApiSettingsForm = (props: Props) => {
         aria-describedby="mock-api-domains-hint"
         value={domains}
         onChange={(e) => setDomains(e.target.value)}
-        className="mt-2 w-full rounded-md border-2 bg-gray-50 border-gray-300 px-3 py-1 text-sm shadow-sm outline-none focus:border-blue-800"
+        className="mt-2 w-full rounded-md border-2 bg-gray-50 border-gray-300 px-3 py-1 text-sm shadow-sm outline-none focus:border-primary"
       />
       <p id="mock-api-domains-hint" className="text-sm text-muted-foreground">
         One per line, such as example.com or localhost:3000. Use * to permit
@@ -64,7 +64,7 @@ export const MockApiSettingsForm = (props: Props) => {
         <Button
           type="submit"
           disabled={props.busy}
-          className="bg-[#2a4680] hover:bg-blue-950"
+          className="bg-primary hover:bg-primary/90"
         >
           {props.busy ? props.busyLabel : props.submitLabel}
         </Button>

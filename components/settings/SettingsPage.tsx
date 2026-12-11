@@ -202,14 +202,14 @@ const PlanSection = () => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-slate-700">
           You are on the{" "}
-          <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-600 ring-1 ring-inset ring-red-200">
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-200">
             {userInfo.plan}
           </span>{" "}
           plan.
         </p>
         <Link
           href="/app/services"
-          className="text-sm font-medium text-sky-700 hover:underline"
+          className="rounded text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           Manage Mock APIs
         </Link>
@@ -235,7 +235,7 @@ const PlanSection = () => {
         >
           <div
             className={`h-full rounded-full transition-all ${
-              used >= MAX_MOCK_APIS ? "bg-red-500" : "bg-emerald-500"
+              used >= MAX_MOCK_APIS ? "bg-red-600" : "bg-primary"
             }`}
             style={{ width: `${(used / MAX_MOCK_APIS) * 100}%` }}
           />

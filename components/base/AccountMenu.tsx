@@ -28,13 +28,13 @@ export const AccountMenu = () => {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label="Account menu"
-        className="flex items-center gap-3 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400"
+        className="flex items-center gap-3 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="hidden flex-col text-right sm:flex">
           <span className="text-xs font-semibold text-[#344054]">
             {userInfo.fullName}
           </span>
-          <span className="text-[10px] text-red-500">{userInfo.plan} Plan</span>
+          <span className="text-[10px] font-medium text-slate-500">{userInfo.plan} plan</span>
         </span>
         <UserAvatar name={userInfo.fullName} />
       </PopoverTrigger>
