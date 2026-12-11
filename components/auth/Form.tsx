@@ -186,7 +186,7 @@ export const AuthForm = () => {
                   id="full-name"
                   type="text"
                   value={authFields.fullName}
-                  className="mt-2 mb-4 w-full border-2 bg-gray-50 border-gray-300 focus:border-primary"
+                  className="mt-2 mb-4 w-full border-2 bg-gray-50 border-gray-300 focus:border-blue-800"
                 />
               </>
             )}
@@ -200,7 +200,7 @@ export const AuthForm = () => {
               id="email"
               type="text"
               value={authFields.email}
-              className="mt-2 mb-4 w-full border-2 bg-gray-50 border-gray-300 focus:border-primary"
+              className="mt-2 mb-4 w-full border-2 bg-gray-50 border-gray-300 focus:border-blue-800"
             />
             <div className="flex items-center justify-between">
               <label htmlFor="password">
@@ -209,7 +209,7 @@ export const AuthForm = () => {
               {isLogin && (
                 <Link
                   href="/forgot-password"
-                  className={`text-xs text-primary hover:text-orange-900`}
+                  className={`text-xs text-blue-600 hover:text-blue-900`}
                 >
                   Forgot Password?
                 </Link>
@@ -222,7 +222,7 @@ export const AuthForm = () => {
               id="password"
               type="password"
               value={authFields.password}
-              className="mt-2 mb-8 w-full border-2 bg-gray-50 border-gray-300 focus:border-primary"
+              className="mt-2 mb-8 w-full border-2 bg-gray-50 border-gray-300 focus:border-blue-800"
             />
             <div
               className={`block w-full ${
@@ -231,7 +231,7 @@ export const AuthForm = () => {
             >
               <Button
                 onClick={isLogin ? handleSignIn : handleSignUp}
-                className={`block w-full bg-primary hover:bg-primary/90 ${
+                className={`block w-full bg-[#2a4680] hover:bg-blue-950 ${
                   checkValidations
                     ? "pointer-events-auto"
                     : "pointer-events-none"
@@ -257,7 +257,7 @@ export const AuthForm = () => {
               {isLogin ? "Don't have an account?" : "Have an account?"}
               <span
                 onClick={() => setIsLogin(!isLogin)}
-                className="ml-1 text-primary hover:text-orange-900 cursor-pointer"
+                className="ml-1 text-blue-600 hover:text-blue-900 cursor-pointer"
               >
                 {isLogin ? "Sign Up Now" : "Log In Now"}
               </span>
@@ -268,14 +268,14 @@ export const AuthForm = () => {
               By proceeding, you acknowledge and agree to the{" "}
               <Link
                 href="/terms-conditions"
-                className="text-primary hover:text-orange-900 underline"
+                className="text-blue-600 hover:text-blue-900 underline"
               >
                 Terms of Service
               </Link>{" "}
               and{" "}
               <Link
                 href="/terms-conditions"
-                className="text-primary hover:text-orange-900 underline"
+                className="text-blue-600 hover:text-blue-900 underline"
               >
                 Privacy Policy
               </Link>{" "}

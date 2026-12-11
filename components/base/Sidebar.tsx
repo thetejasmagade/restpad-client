@@ -115,10 +115,8 @@ const MenuList = ({
             href={menu.to}
             onClick={onNavigate}
             aria-current={current ? "page" : undefined}
-            className={`${itemClass} outline-none hover:bg-[#344054] focus-visible:ring-2 focus-visible:ring-orange-400 ${
-              current
-                ? "bg-orange-500/20 font-medium text-white hover:bg-orange-500/25"
-                : "text-slate-200"
+            className={`${itemClass} outline-none hover:bg-[#344054] focus-visible:ring-2 focus-visible:ring-sky-400 ${
+              current ? "bg-[#344054] font-medium text-white" : "text-slate-200"
             }`}
           >
             {icon}
@@ -141,7 +139,7 @@ export const Sidebar = (props: Props) => {
     >
       <Link
         href="/"
-        className="logo rounded-md font-semibold outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+        className="logo rounded-md font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
       >
         💥 RestPad.io
       </Link>

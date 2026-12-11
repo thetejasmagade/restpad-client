@@ -148,7 +148,7 @@ export const Dashboard = () => {
             mockApis && mockApis.length > 0 ? (
               <Link
                 href="/app/services"
-                className="inline-flex items-center gap-1 rounded text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex items-center gap-1 rounded text-sm font-medium text-sky-700 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sky-400"
               >
                 {mockApis.length > SHOWN
                   ? `See all ${mockApis.length}`
@@ -180,7 +180,7 @@ export const Dashboard = () => {
               >
                 <div
                   className={`h-full rounded-full ${
-                    count >= MAX_MOCK_APIS ? "bg-red-600" : "bg-primary"
+                    count >= MAX_MOCK_APIS ? "bg-red-500" : "bg-emerald-500"
                   }`}
                   style={{
                     width: `${(Math.min(count, MAX_MOCK_APIS) / MAX_MOCK_APIS) * 100}%`,

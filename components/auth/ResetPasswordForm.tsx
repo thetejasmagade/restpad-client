@@ -92,7 +92,7 @@ export const ResetPasswordForm = ({
       >
         <Button
           asChild
-          className="mt-6 w-full bg-primary hover:bg-primary/90"
+          className="mt-6 w-full bg-[#2a4680] hover:bg-blue-950"
         >
           <Link href="/forgot-password">Request a new link</Link>
         </Button>
@@ -116,7 +116,7 @@ export const ResetPasswordForm = ({
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-2 mb-4 w-full border-2 bg-gray-50 border-gray-300 focus:border-primary"
+          className="mt-2 mb-4 w-full border-2 bg-gray-50 border-gray-300 focus:border-blue-800"
         />
         <label htmlFor="confirm-password">
           Confirm password <span className="text-red-500">*</span>
@@ -128,12 +128,12 @@ export const ResetPasswordForm = ({
           required
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          className="mt-2 mb-8 w-full border-2 bg-gray-50 border-gray-300 focus:border-primary"
+          className="mt-2 mb-8 w-full border-2 bg-gray-50 border-gray-300 focus:border-blue-800"
         />
         <Button
           type="submit"
           disabled={loading || !password || !confirmPassword}
-          className="w-full bg-primary hover:bg-primary/90"
+          className="w-full bg-[#2a4680] hover:bg-blue-950"
         >
           {loading ? "Saving..." : "Set new password"}
         </Button>

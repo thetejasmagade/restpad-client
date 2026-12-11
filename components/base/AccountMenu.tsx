@@ -28,7 +28,7 @@ export const AccountMenu = () => {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label="Account menu"
-        className="flex items-center gap-3 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex items-center gap-3 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400"
       >
         <span className="hidden flex-col text-right sm:flex">
           <span className="text-xs font-semibold text-slate-700">

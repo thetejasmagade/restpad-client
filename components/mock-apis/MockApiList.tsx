@@ -150,7 +150,7 @@ export const MockApiList = () => {
             </span>{" "}
             <Link
               href="/app/api-builder"
-              className="mt-2 inline-block font-medium text-primary underline-offset-4 hover:underline"
+              className="mt-2 inline-block font-medium text-blue-700 underline-offset-4 hover:underline"
             >
               Generate one in the API Builder
             </Link>
