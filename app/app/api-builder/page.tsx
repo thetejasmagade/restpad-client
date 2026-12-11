@@ -2,7 +2,7 @@ import { ApiGeneratorParent } from "@/components/api-generator/ApiGeneratorParen
 
 export default function ApiBuilderPage() {
     return (
-        <section>
+        <section className="xl:h-full">
             <ApiGeneratorParent />
         </section>
     )

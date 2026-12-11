@@ -10,6 +10,7 @@ import { GenerateDialog } from "@/components/mock-apis/GenerateDialog";
 import { DataPreviewTable } from "@/components/base/DataPreviewTable";
 import {
   MAX_COLUMNS,
+  SAMPLE_RECORD_COUNT,
   makeSamples,
   newColumnTitle,
   toMockApiDraft,
@@ -34,7 +35,7 @@ export const ApiGeneratorParent = () => {
 
   // Set once Generate API finds nothing wrong. The generate popup opens on it.
   const [draft, setDraft] = useState<MockApiDraft | null>(null);
-  // There are two Generate API buttons, one for each screen size.
+  // Gets the focus back when the popup closes.
   const pressedButton = useRef<HTMLButtonElement | null>(null);
 
   const isFull = fields.length >= MAX_COLUMNS;
@@ -100,74 +101,79 @@ export const ApiGeneratorParent = () => {
   };
 
   return (
-    <div className="block xl:flex justify-between items-end gap-4">
-      <div className="w-full xl:w-1/2 mb-4 xl:mb-0">
-        <div className="flex items-baseline justify-between mb-3">
-          <p className="font-semibold text-lg">Select Your Fields</p>
-          <div className="flex items-center justify-between gap-3 mr-2">
-            <Button
-              type="button"
-              onClick={addNewField}
-              disabled={isFull}
-              className="px-3 py-2 text-xs font-medium text-center hidden md:inline-flex items-center text-white bg-[#101828] rounded-lg hover:bg-[#344054] focus:outline-none"
-            >
-              <Plus size={15} strokeWidth={3} className="mr-0 md:mr-1" />
-              <span className="hidden md:block">Add New Column</span>
-            </Button>
-            <button
-              className="glow-on-hover block xl:hidden"
-              type="button"
-              onClick={generateHandler}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <Sparkles size={15} strokeWidth={2} className="mr-0 md:mr-1" />
-                <span>Generate API</span>
-              </div>
-            </button>
-          </div>
+    <div className="flex flex-col gap-5 xl:h-full">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-semibold text-slate-900">API Builder</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Add the columns your records need, check the sample data, then
+            generate a Mock API.
+          </p>
         </div>
-        <p role="status" className="text-sm text-gray-600">
-          {isFull && (
-            <span className="block mb-3">
-              You&apos;ve reached the limit of {MAX_COLUMNS} columns.
+        <button
+          className="glow-on-hover"
+          type="button"
+          onClick={generateHandler}
+        >
+          <span className="flex items-center gap-2">
+            <Sparkles size={15} strokeWidth={2} aria-hidden />
+            Generate API
+          </span>
+        </button>
+      </div>
+
+      <div className="grid gap-5 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[minmax(0,1fr)]">
+        <section
+          aria-labelledby="columns_heading"
+          className="flex min-w-0 flex-col rounded-lg border border-slate-200 bg-white shadow-sm xl:min-h-0"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+            <h3 id="columns_heading" className="font-semibold text-slate-900">
+              Columns
+            </h3>
+            <span className="text-xs text-slate-500">
+              {fields.length} of {MAX_COLUMNS}
             </span>
-          )}
-        </p>
-        <div className="fields-parent-div border border-gray-300 p-2 rounded-md overflow-y-auto h-[40vh] xl:min-h-[80vh] xl:h-[80vh]">
-          <FieldsSelector
-            fields={fields}
-            errors={shownErrors}
-            fieldHandlerFn={fieldValueHandlerFn}
-          />
-          <div className="flex items-center justify-center my-6 md:hidden">
+          </div>
+          <div className="fields-parent-div max-h-[55vh] min-h-0 space-y-2 overflow-y-auto p-3 xl:max-h-none xl:flex-1">
+            <FieldsSelector
+              fields={fields}
+              errors={shownErrors}
+              fieldHandlerFn={fieldValueHandlerFn}
+            />
             <Button
               type="button"
+              variant="outline"
               onClick={addNewField}
               disabled={isFull}
-              className="px-3 py-2 text-xs font-medium text-center inline-flex items-center text-white bg-[#101828] rounded-lg hover:bg-[#344054] focus:outline-none"
+              className="h-11 w-full border-dashed border-slate-300 text-slate-600 shadow-none hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
             >
-              <Plus size={15} strokeWidth={3} className="mr-1" />
+              <Plus size={16} className="mr-1.5" aria-hidden />
               Add New Column
             </Button>
+            <p role="status" className="text-center text-sm text-slate-500">
+              {isFull &&
+                `You've reached the limit of ${MAX_COLUMNS} columns.`}
+            </p>
           </div>
-        </div>
-      </div>
-      <div className="w-full xl:w-1/2">
-        <div className="hidden xl:flex justify-end mb-3">
-          <button
-            className="glow-on-hover"
-            type="button"
-            onClick={generateHandler}
-          >
-            <div className="flex items-center justify-between gap-1">
-              <Sparkles size={15} strokeWidth={2} className="mr-0 md:mr-1" />
-              <span>Generate API</span>
-            </div>
-          </button>
-        </div>
-        <div className="rounded-md h-[43vh] md:h-[44vh] xl:h-[80vh] border border-gray-300">
-          <DataPreviewTable fields={fields} />
-        </div>
+        </section>
+
+        <section
+          aria-labelledby="preview_heading"
+          className="flex min-w-0 flex-col rounded-lg border border-slate-200 bg-white shadow-sm xl:min-h-0"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-slate-100 px-4 py-3">
+            <h3 id="preview_heading" className="font-semibold text-slate-900">
+              Preview
+            </h3>
+            <span className="text-xs text-slate-500">
+              {SAMPLE_RECORD_COUNT} sample records your Mock API starts with
+            </span>
+          </div>
+          <div className="h-[60vh] min-h-0 xl:h-auto xl:flex-1 [&>div]:h-full">
+            <DataPreviewTable fields={fields} />
+          </div>
+        </section>
       </div>
       {draft && (
         <GenerateDialog
