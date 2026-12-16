@@ -1,3 +1,7 @@
+## Database changes
+
+The database belongs to restpad-service. Any change to it, even one a feature here needs, ships there with a numbered migration in `db/migrations/`. See restpad-service's CLAUDE.md.
+
 ## Agent skills
 
 ### Issue tracker
