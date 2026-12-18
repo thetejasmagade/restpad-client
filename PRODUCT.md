@@ -40,7 +40,7 @@ Users work with RestPad next to their editor and browser dev tools. They copy th
 - Sign up, sign in, Password Reset and Password Change through Supabase Auth.
 - API Builder: up to 20 Columns, each with a title, a generated key and one of 47 datatypes. The preview shows 20 sample records.
 - A Mock API has a 5-character id in its URL, one API Key, and Allowed Domains (`*` allows every website). Endpoints: list (with `_page`, `_limit` and column filters), create, get, replace, update and delete records.
-- Navigation is organised by Service: Dashboard and All services, then a Services group (Mock APIs live; Object Storage, Cron Jobs and Load Balancer planned) and an Account group (Billing and Settings live; Usage, Team, Support planned).
+- Navigation is organised by Service: Dashboard and All services, then a Services group (Mock APIs live; Object Storage, Cron Jobs and Load Balancer planned) and an Account group (Billing, Usage and Settings live; Team, Support planned).
 - Mock APIs (`/app/mock-apis`) lists Mock APIs with edit, regenerate key, delete, endpoints, and sample requests in JavaScript, cURL, Python, Java, Go, PHP, Ruby and C#. The API Builder lives inside it at `/app/mock-apis/new`.
 - All services (`/app/services`) lists every Service, live or planned.
 - Global search (top bar, or Ctrl+K / ⌘K) finds pages, Mock APIs (by name, id, path or column) and planned Services.
@@ -48,7 +48,8 @@ Users work with RestPad next to their editor and browser dev tools. They copy th
 - Limits per owner: 5 Mock APIs, 20 Columns and 1,000 records per Mock API.
 - Plans: Free ($0: 5 Mock APIs, 20 columns, 1,000 records), Starter ($5 a month: 25, 50, 10,000) and Premium ($15 a month: 100, 100, 100,000). Columns and records are per Mock API. The service holds the limits and the app reads them; see restpad-service `docs/plans.md`.
 - Billing (`/app/billing`) compares the plans and marks yours. Paid plans can't be bought in the app yet: someone running RestPad moves people between plans by hand.
-- Usage, Team and Support are placeholders in the sidebar with no product decided yet.
+- Usage (`/app/usage`): calls per day over the last 30 days (UTC), calls and errors per Mock API, and records and columns against the plan's limits. Only calls that pass the API Key and Allowed Domain checks count; a 4xx or 5xx answer counts as an error.
+- Team and Support are placeholders in the sidebar with no product decided yet.
 - Stack: Next.js 14 app router, Tailwind, shadcn/ui, hosted on Netlify; Go service on Render with Postgres.
 - Terminology follows `GLOSSARY.md` (Mock API, Column, Allowed Domain, API Key, Password Reset, Password Change).
 

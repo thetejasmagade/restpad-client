@@ -62,7 +62,6 @@ test("the sidebar groups services and marks the current page", async ({
     "Object Storage",
     "Cron Jobs",
     "Load Balancer",
-    "Usage",
     "Team",
     "Support",
   ]) {

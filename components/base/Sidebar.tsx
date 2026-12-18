@@ -53,7 +53,7 @@ const GROUPS: Group[] = [
     heading: "Account",
     items: [
       { name: "Billing", icon: CreditCard, href: "/app/billing" },
-      { name: "Usage", icon: BarChart3 },
+      { name: "Usage", icon: BarChart3, href: "/app/usage" },
       { name: "Team", icon: Users },
       { name: "Support", icon: LifeBuoy },
       { name: "Settings", icon: Settings, href: "/app/settings" },
