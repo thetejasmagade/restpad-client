@@ -23,7 +23,8 @@ const UsageDetails = ({ mockApi }: { mockApi: MockApi }) => {
   const [opened, setOpened] = useState(false);
   return (
     <details
-      className="group border-t border-slate-100"
+      // At the bottom, however tall its neighbour makes the card.
+      className="group mt-auto border-t border-slate-100"
       onToggle={(e) => e.currentTarget.open && setOpened(true)}
     >
       <summary className="flex cursor-pointer list-none items-center gap-1.5 px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
@@ -180,14 +181,14 @@ export const MockApiList = () => {
           </p>
         </div>
       ) : (
-        <div className="grid items-start gap-5 xl:grid-cols-2">
+        <div className="grid gap-5 xl:grid-cols-2">
           {mockApis.map((mockApi) => (
             <article
               key={mockApi.id}
               id={`mock-api-${mockApi.id}`}
               tabIndex={-1}
               aria-labelledby={`${mockApi.id}_name`}
-              className={`min-w-0 scroll-mt-4 rounded-lg border bg-white shadow-sm outline-none transition-shadow duration-500 ${
+              className={`flex min-w-0 scroll-mt-4 flex-col rounded-lg border bg-white shadow-sm outline-none transition-shadow duration-500 ${
                 shown === mockApi.id
                   ? "border-slate-400 ring-2 ring-slate-300"
                   : "border-slate-200"

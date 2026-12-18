@@ -1,6 +1,8 @@
 import { MockApi } from "@/components/types";
 import { mockApiUrl } from "@/utils/mockApis";
+import { sampleQueries } from "@/utils/sampleRequests";
 import dynamic from "next/dynamic";
+import { Fragment } from "react";
 
 // highlight.js is about 35 kB gzipped. It loads when a sample is first shown,
 // not with the page: on Services the samples start folded away.
@@ -18,8 +20,18 @@ const SampleRequests = dynamic(
   }
 );
 
-const ENDPOINTS = [
-  ["GET", "", "List records. Page with _page and _limit, filter by column."],
+/** Every route, with real examples of paging and filtering this Mock API. */
+const endpoints = (mockApi: MockApi) => [
+  ["GET", "", "List every record."],
+  ...sampleQueries(mockApi.columns)
+    .filter(({ id }) => id !== "all")
+    .map(({ query, id }) => [
+      "GET",
+      query,
+      id === "page"
+        ? "One page: page 1, 10 records per page."
+        : `Only records with this ${decodeURIComponent(query.slice(1).split("=")[0])}. Combine with other columns or paging.`,
+    ]),
   ["POST", "", "Create a record."],
   ["GET", "/{record_id}", "Get one record."],
   ["PUT", "/{record_id}", "Replace a record."],
@@ -45,20 +57,26 @@ export const MockApiUsage = ({ mockApi }: { mockApi: MockApi }) => {
           Endpoints
         </h3>
         <ul className="mt-1.5 divide-y divide-slate-100 overflow-hidden rounded-md border border-slate-200 text-sm">
-          {ENDPOINTS.map(([method, suffix, description]) => (
+          {endpoints(mockApi).map(([method, suffix, description]) => (
             <li
               key={method + suffix}
               className="flex flex-col gap-1 px-3 py-2 sm:flex-row sm:items-center sm:gap-3"
             >
-              <code className="flex min-w-0 items-center gap-2 font-mono text-[13px] sm:w-64 sm:shrink-0">
+              <code className="flex min-w-0 items-center gap-2 font-mono text-[13px] sm:w-72 sm:shrink-0">
                 <span
                   className={`w-16 shrink-0 rounded px-1.5 py-0.5 text-center text-xs font-semibold ring-1 ring-inset ${METHOD_COLOURS[method]}`}
                 >
                   {method}
                 </span>{" "}
-                <span className="break-all text-slate-800">
+                <span className="text-slate-800 [overflow-wrap:anywhere]">
                   {path}
-                  {suffix}
+                  {/* Long examples break before ? and &, not mid-word. */}
+                  {suffix.split(/(?=[?&])/).map((part, i) => (
+                    <Fragment key={i}>
+                      {i > 0 && <wbr />}
+                      {part}
+                    </Fragment>
+                  ))}
                 </span>
               </code>
               <span className="pl-[4.5rem] text-slate-500 sm:pl-0">
