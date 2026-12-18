@@ -16,6 +16,10 @@ _Avoid_: Password update, password reset
 One product on the RestPad platform that a user runs under their account, such as Mock APIs. Planned: Object Storage, Cron Jobs, Load Balancer.
 _Avoid_: Using "service" for a single Mock API
 
+**Call**:
+One request to a Mock API that passed its API Key and Allowed Domain checks. Counted per day in UTC; one answered with a 4xx or 5xx status is also an error. Refused requests are not calls.
+_Avoid_: Hit, request (for refused ones)
+
 **Plan**:
 What a user's account allows: Free, Starter or Premium. Only the service's `users.plan` column decides it, never the Supabase user metadata.
 _Avoid_: Tier, subscription (nothing is paid for yet)
