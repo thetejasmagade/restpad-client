@@ -66,8 +66,11 @@ test("shows how to call each Mock API", async ({ page, context }) => {
   }
 
   const endpoints = card(page, "Open").getByRole("listitem");
-  await expect(endpoints).toHaveCount(6);
+  await expect(endpoints).toHaveCount(8);
   await expect(endpoints.first()).toContainText(`GET /${open.id}/data`);
+  // Real examples of paging and filtering, from this Mock API's columns.
+  await expect(endpoints.nth(1)).toContainText(`GET /${open.id}/data?_page=1&_limit=10`);
+  await expect(endpoints.nth(2)).toContainText(`GET /${open.id}/data?is_admin=true`);
   const note = /This only works from/;
   await expect(card(page, "Open").getByText(note)).toBeHidden();
   await expect(card(page, "Restricted").getByText(note)).toHaveText(
@@ -80,9 +83,47 @@ test("shows how to call each Mock API", async ({ page, context }) => {
   await expect(
     card(page, "Open").getByRole("status").filter({ hasText: "copied." })
   ).toBeAttached();
-  const logged = page.waitForEvent("console");
-  await page.evaluate(await page.evaluate(() => navigator.clipboard.readText()));
-  expect(await (await logged).args()[0].jsonValue()).toHaveLength(3);
+  // Each sample runs as it is.
+  const run = async (choice: string) => {
+    // People click the pill, which is the radio's label.
+    await card(page, "Open").locator("label", { hasText: choice }).click();
+    await expect(card(page, "Open").getByRole("radio", { name: choice })).toBeChecked();
+    await card(page, "Open")
+      .getByRole("button", { name: "Copy sample request" })
+      .click();
+    const logged = page.waitForEvent("console");
+    await page.evaluate(await page.evaluate(() => navigator.clipboard.readText()));
+    return (await logged).args()[0].jsonValue();
+  };
+  expect(await run("All records")).toHaveLength(3);
+  const sample = card(page, "Open").getByLabel("JavaScript sample request");
+  expect(await run("One page")).toHaveLength(3);
+  await expect(sample).toContainText("?_page=1&_limit=10");
+  await expect(card(page, "Open")).toContainText("The first 10 records.");
+  const admins = await run("Filtered");
+  await expect(sample).toContainText("?is_admin=true");
+  expect(admins).toEqual([expect.objectContaining({ first_name: "Ada", is_admin: true })]);
+});
+
+test("cards side by side are as tall as each other", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await createMockApi(token, { name: "Short", columns: [{ title: "Name", type: "string" }], records: [] });
+  await createMockApi(token, {
+    name: "Tall",
+    columns: Array.from({ length: 12 }, (_, i) => ({ title: `Column ${i + 1}`, type: "string" })),
+    records: [],
+  });
+  await page.goto("/app/mock-apis");
+  const short = await card(page, "Short").boundingBox();
+  const tall = await card(page, "Tall").boundingBox();
+  expect(short!.y).toBe(tall!.y);
+  expect(short!.height).toBe(tall!.height);
+  // The way to its endpoints stays at the bottom of each.
+  for (const name of ["Short", "Tall"]) {
+    const box = (await card(page, name).boundingBox())!;
+    const summary = (await card(page, name).getByText("Endpoints and sample request").boundingBox())!;
+    expect(box.y + box.height - (summary.y + summary.height)).toBeLessThan(20);
+  }
 });
 
 test("a failed list can be loaded again", async ({ page }) => {

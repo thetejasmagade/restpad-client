@@ -136,3 +136,57 @@ var body = await client.GetStringAsync("${url}");
 Console.WriteLine(body);`,
   },
 ];
+
+export interface SampleQuery {
+  id: string;
+  /** The chooser's name. */
+  label: string;
+  /** Added to the Mock API's URL, such as "?_page=1&_limit=10". */
+  query: string;
+  description: string;
+}
+
+type Column = { key: string; type: string };
+
+/** The column a filter example uses: a boolean if there is one, because
+ * "true" is likely to match some records. Values must match exactly. */
+const filterExample = (columns: Column[]) => {
+  const column = columns.find((c) => c.type === "boolean") ?? columns[0];
+  if (!column) return null;
+  const value =
+    column.type === "boolean" ? "true" : column.type === "number" ? "1" : "example";
+  return { column, value };
+};
+
+/** Ways to list records: all of them, one page, or only some. */
+export const sampleQueries = (columns: Column[]): SampleQuery[] => {
+  const queries: SampleQuery[] = [
+    {
+      id: "all",
+      label: "All records",
+      query: "",
+      description: "Every record, oldest first.",
+    },
+    {
+      id: "page",
+      label: "One page",
+      query: "?_page=1&_limit=10",
+      description:
+        "The first 10 records. Raise _page for the next 10. Send _page and _limit together.",
+    },
+  ];
+  const example = filterExample(columns);
+  if (example) {
+    const { column, value } = example;
+    queries.push({
+      id: "filter",
+      label: "Filtered",
+      query: `?${encodeURIComponent(column.key)}=${encodeURIComponent(value)}`,
+      description:
+        `Only records whose ${column.key} is exactly ${value}` +
+        (column.type === "string" ? ` (replace "example" with a real value).` : ".") +
+        " Add more columns to narrow it, or _page and _limit to page through them.",
+    });
+  }
+  return queries;
+};

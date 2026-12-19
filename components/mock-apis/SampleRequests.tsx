@@ -12,7 +12,7 @@ import python from "highlight.js/lib/languages/python";
 import ruby from "highlight.js/lib/languages/ruby";
 import { MockApi } from "@/components/types";
 import { mockApiUrl } from "@/utils/mockApis";
-import { SAMPLE_LANGUAGES } from "@/utils/sampleRequests";
+import { SAMPLE_LANGUAGES, sampleQueries } from "@/utils/sampleRequests";
 import { CopyButton } from "./CopyButton";
 
 // Only these languages, to keep the bundle small.
@@ -43,10 +43,14 @@ const useChosenLanguage = () => {
   return [chosen, choose] as const;
 };
 
-/** Requests that list a Mock API's records, in several languages. */
+/** Requests that list a Mock API's records (all, a page, or filtered) in
+ * several languages. */
 export const SampleRequests = ({ mockApi }: { mockApi: MockApi }) => {
   const [chosen, choose] = useChosenLanguage();
-  const url = mockApiUrl(mockApi);
+  const queries = useMemo(() => sampleQueries(mockApi.columns), [mockApi.columns]);
+  const [queryId, setQueryId] = useState(queries[0].id);
+  const query = queries.find(({ id }) => id === queryId) ?? queries[0];
+  const url = mockApiUrl(mockApi) + query.query;
   const domains = mockApi.allowed_domains;
   const language =
     SAMPLE_LANGUAGES.find(({ id }) => id === chosen) ?? SAMPLE_LANGUAGES[0];
@@ -68,6 +72,27 @@ export const SampleRequests = ({ mockApi }: { mockApi: MockApi }) => {
       <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">
         Sample request
       </h3>
+      <fieldset className="mb-2">
+        <legend className="sr-only">What the sample request lists</legend>
+        <div className="flex flex-wrap gap-1.5">
+          {queries.map(({ id, label }) => (
+            <label key={id} className="cursor-pointer">
+              <input
+                type="radio"
+                name={`sample-query-${mockApi.id}`}
+                value={id}
+                checked={id === query.id}
+                onChange={() => setQueryId(id)}
+                className="peer sr-only"
+              />
+              <span className="inline-block rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sky-400 peer-focus-visible:ring-offset-1">
+                {label}
+              </span>
+            </label>
+          ))}
+        </div>
+        <p className="mt-1.5 text-sm text-slate-500">{query.description}</p>
+      </fieldset>
       <Tabs.Root value={language.id} onValueChange={choose}>
         <div className="overflow-hidden rounded-md border border-slate-800 bg-slate-900">
           <div className="flex items-center gap-2 border-b border-slate-700 pr-2">
