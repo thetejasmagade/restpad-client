@@ -1,10 +1,26 @@
-import Link from "next/link";
+import { Landing } from "@/components/landing/Landing";
+import "@/components/landing/landing.css";
+import type { Metadata } from "next";
+import localFont from "next/font/local";
 
-export default function App() {
+// Familjen Grotesk, SIL Open Font License: see fonts/FamiljenGrotesk-OFL.txt.
+const display = localFont({
+  src: "./fonts/FamiljenGrotesk.woff2",
+  weight: "400 700",
+  display: "swap",
+  variable: "--font-display",
+});
+
+export const metadata: Metadata = {
+  title: "RestPad.io: one account for your project's backend",
+  description:
+    "Start with Mock APIs: choose columns and call a hosted REST API with sample records, an API Key and Allowed Domains. Object Storage, Cron Jobs and a Load Balancer are planned.",
+};
+
+export default function Home() {
   return (
-    <div className="p-2">
-      <h2>Hello</h2>
-      <Link href="/app" className="text-blue-500">App Page</Link>
+    <div className={display.variable}>
+      <Landing />
     </div>
   );
 }
