@@ -1,6 +1,7 @@
 import { SERVICES } from "@/components/base/services";
 import Link from "next/link";
 import { LandingSampleRequest } from "./LandingSampleRequest";
+import { ServiceArt } from "./ServiceArt";
 import { TryColumns } from "./TryColumns";
 
 /** A made-up Mock API id, in the service's own shape (5 of 0-9 and a-z). */
@@ -16,15 +17,40 @@ const serviceOrigin = (): string => {
 
 const SIGN_UP = "/auth?mode=sign-up";
 
-/** The Columns of the sample Mock API, matched line by line with its record. */
-const PAIR: { title?: string; datatype?: string; line: string; match?: boolean }[] = [
-  { line: "{" },
-  { line: '  "id": 1,' },
-  { title: "Full name", datatype: "Full name", line: '  "full_name": "Maya Patel",' },
-  { title: "Email", datatype: "Email", line: '  "email": "maya.patel@example.com",', match: true },
-  { title: "Signed up", datatype: "Date", line: '  "signed_up": "2026-03-14",' },
-  { title: "Is admin", datatype: "Boolean", line: '  "is_admin": false' },
-  { line: "}" },
+const COLUMNS: [string, string][] = [
+  ["full_name", "Full name"],
+  ["email", "Email"],
+  ["signed_up", "Date"],
+  ["is_admin", "Boolean"],
+];
+
+const RECORDS = [
+  { id: 1, full_name: "Maya Patel", email: "maya.patel@example.com", is_admin: false },
+  { id: 2, full_name: "Tomás Herrera", email: "tomas.h@example.net", is_admin: true },
+  { id: 3, full_name: "Grace Okafor", email: "grace.okafor@example.org", is_admin: false },
+];
+
+const STEPS = [
+  {
+    title: "Pick your columns",
+    text: <>Name each column and choose from 47 datatypes. RestPad fills in sample records.</>,
+  },
+  {
+    title: "Send the API Key",
+    text: (
+      <>
+        Every Mock API gets a URL and a key. Send it in the <code>x-api-key</code> header.
+      </>
+    ),
+  },
+  {
+    title: "Read and write records",
+    text: (
+      <>
+        GET, POST, PUT, PATCH and DELETE on <code>/{SAMPLE_ID}/data</code>, with paging.
+      </>
+    ),
+  },
 ];
 
 const ENDPOINTS: [string, string, string][] = [
@@ -39,10 +65,102 @@ const ENDPOINTS: [string, string, string][] = [
 ];
 
 const PLANS = [
-  { name: "Free", price: "$0", apis: "5", columns: "20", records: "1,000" },
-  { name: "Starter", price: "$5 a month", apis: "25", columns: "50", records: "10,000" },
-  { name: "Premium", price: "$15 a month", apis: "100", columns: "100", records: "100,000" },
+  { name: "Free", price: "$0", apis: "5", columns: "20", records: "1,000", note: "Every account starts here." },
+  { name: "Starter", price: "$5", apis: "25", columns: "50", records: "10,000", note: "Not on sale yet." },
+  { name: "Premium", price: "$15", apis: "100", columns: "100", records: "100,000", note: "Not on sale yet." },
 ];
+
+/** A drawing of the app's Mock API page, not a screenshot. */
+function AppPreview({ url }: { url: string }) {
+  return (
+    <div className="stage">
+      <div
+        className="app"
+        role="img"
+        aria-label={`The RestPad app showing a Mock API called Users: its URL, a hidden API Key, four columns and three records returned by GET /${SAMPLE_ID}/data`}
+      >
+        <div className="app-bar" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <span>restpad.netlify.app/app/mock-apis</span>
+        </div>
+        <div className="app-side" aria-hidden="true">
+          <b>💥 RestPad.io</b>
+          <div>Dashboard</div>
+          <div>All services</div>
+          <small>Services</small>
+          {SERVICES.map(({ id, name, href }) => (
+            <div key={id} className={href ? "on" : undefined}>
+              {name}
+              {!href && <em>Soon</em>}
+            </div>
+          ))}
+          <small>Account</small>
+          <div>Billing</div>
+          <div>Usage</div>
+          <div>Settings</div>
+        </div>
+        <div className="app-main" aria-hidden="true">
+          <h4>Users</h4>
+          <div className="app-row">
+            <div className="app-url">
+              <div className="app-label">URL</div>
+              <div className="app-field">{url}</div>
+            </div>
+            <div className="app-key">
+              <div className="app-label">API Key</div>
+              <div className="app-field">••••••••••••••••</div>
+            </div>
+          </div>
+          <div>
+            <div className="app-label">Columns</div>
+            <div className="chips">
+              {COLUMNS.map(([key, datatype]) => (
+                <span key={key}>
+                  {key}
+                  <b>{datatype}</b>
+                </span>
+              ))}
+            </div>
+          </div>
+          <pre className="app-code">
+            <span className="m">GET</span> /{SAMPLE_ID}/data{"   "}
+            <span className="m">200</span>
+            {"\n[\n"}
+            {RECORDS.map((record, i) => (
+              <span key={record.id}>
+                {"  { "}
+                {Object.entries(record).map(([key, value], j, all) => (
+                  <span key={key}>
+                    <span className="k">&quot;{key}&quot;</span>:{" "}
+                    {typeof value === "string" ? (
+                      <span className="s">&quot;{value}&quot;</span>
+                    ) : (
+                      String(value)
+                    )}
+                    {j < all.length - 1 ? ", " : ""}
+                  </span>
+                ))}
+                {i < RECORDS.length - 1 ? " },\n" : " }\n"}
+              </span>
+            ))}
+            {"]"}
+          </pre>
+        </div>
+      </div>
+      <span className="call c1" aria-hidden="true">
+        <i>1</i>Pick your columns
+      </span>
+      <span className="call c2" aria-hidden="true">
+        <i>2</i>Send the API Key
+      </span>
+      <span className="call c3" aria-hidden="true">
+        <i>3</i>Get JSON records
+      </span>
+    </div>
+  );
+}
 
 export function Landing() {
   const origin = serviceOrigin();
@@ -50,194 +168,189 @@ export function Landing() {
 
   return (
     <div className="landing">
-      <section className="ts-afterimage" aria-labelledby="landing-title">
-        <nav className="menu" aria-label="Main">
-          <Link href="/" rel="home" className="brand">
-            <span aria-hidden="true">💥 </span>RestPad.io
-          </Link>
+      <header className="nav">
+        <Link href="/" rel="home" className="brand">
+          <span aria-hidden="true">💥 </span>RestPad.io
+        </Link>
+        <nav aria-label="Main">
           <a href="#services">Services</a>
           <a href="#plans">Plans</a>
           <Link href="/auth">Sign in</Link>
         </nav>
+        <Link className="btn nav-action" href={SIGN_UP}>
+          Create a Mock API
+        </Link>
+      </header>
 
-        <h1 className="title" id="landing-title">
-          One account for your project&apos;s backend
-        </h1>
-        <p className="context">
-          Start with Mock APIs: choose the columns your app needs and call a
-          hosted REST API with sample records and an API Key. Object Storage,
-          Cron Jobs and a Load Balancer are planned for the same account.
-        </p>
-        <div className="action">
-          <Link className="ts-button" href={SIGN_UP}>
-            <span>Create a Mock API</span>
-          </Link>
-          <p className="quiet">Free plan: 5 Mock APIs, 1,000 records each.</p>
-        </div>
+      <main>
+        <section className="hero" aria-labelledby="landing-title">
+          <p className="tag">
+            <b>Live</b> Mock APIs · Storage, Cron and Load Balancer planned
+          </p>
+          <h1 id="landing-title">
+            One account for your project&apos;s <span>backend</span>
+          </h1>
+          <p className="lede">
+            Start with Mock APIs: pick columns and call a hosted REST API with an
+            API Key. Storage, cron jobs and load balancing are on the way.
+          </p>
+          <div className="actions">
+            <Link className="btn" href={SIGN_UP}>
+              Create a Mock API
+            </Link>
+            <a className="btn ghost" href="#services">
+              See the services
+            </a>
+          </div>
+          <p className="small">Free plan: 5 Mock APIs, 1,000 records each.</p>
+        </section>
 
-        <figure className="pair" aria-labelledby="pair-caption">
-          <figcaption id="pair-caption" className="pair-caption">
-            <span aria-hidden="true" />
-            <span>
-              Mock APIs, live now: your Columns, and a sample record from{" "}
-              <code>GET /{SAMPLE_ID}/data</code>
-            </span>
-          </figcaption>
-          {PAIR.map(({ title, datatype, line, match }) => (
-            <div key={line} className={match ? "row match" : "row"}>
-              <div className="source">
-                {title && (
-                  <>
-                    {title}
-                    {datatype !== title && <small>{datatype}</small>}
-                  </>
-                )}
-              </div>
-              <code className="result">{line}</code>
-            </div>
-          ))}
-        </figure>
-      </section>
+        <AppPreview url={url} />
 
-      <div className="ts-flow">
-        <section className="piece-services" id="services" aria-labelledby="services-title">
-          <div className="context">
-            <h2 className="heading-inline" id="services-title">
-              Services
-            </h2>
+        <section className="steps" aria-labelledby="steps-title">
+          <h2 id="steps-title" className="sr-only">
+            How a Mock API works
+          </h2>
+          <ol>
+            {STEPS.map(({ title, text }, i) => (
+              <li key={title}>
+                <i aria-hidden="true">{i + 1}</i>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="block" id="services" aria-labelledby="services-title">
+          <div className="head">
+            <h2 id="services-title">Services on one account</h2>
             <p>
-              Each service runs under the same account and sign-in. Mock APIs
-              work today. The others are planned and can&apos;t be used yet.
+              Each service runs under the same account and sign-in. Mock APIs work
+              today. The others are planned and can&apos;t be used yet.
             </p>
           </div>
-          <ul className="records services">
+          <ul className="services">
             {SERVICES.map(({ id, name, description, href }) => (
               <li key={id} className={href ? "live" : undefined}>
+                <ServiceArt id={id} />
                 <h3>{name}</h3>
                 <p>{description}</p>
                 {href ? (
-                  <Link href={SIGN_UP}>Live now, start free</Link>
+                  <Link className="pill" href={SIGN_UP}>
+                    Live now, start free
+                  </Link>
                 ) : (
-                  <span className="quiet">Planned</span>
+                  <span className="pill">Planned</span>
                 )}
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="piece-2" id="how-it-works" aria-labelledby="how-title">
-          <div className="context">
-            <h2 id="how-title" className="sr-only">
-              How it works
-            </h2>
+        <section className="block row wide" aria-labelledby="try-title">
+          <div className="copy">
+            <h2 id="try-title">Choose from 47 datatypes</h2>
             <p>
-              Every Mock API gets its own URL and API Key. Copy a ready request
-              into your app to make the first call.
+              Names, emails, dates, prices, cities and more. Rename a column and
+              its key follows. The preview runs in your browser.
             </p>
+            <p className="small">
+              A real Mock API starts with 20 sample records and can have up to 20
+              columns on the Free plan.
+            </p>
+            <Link className="btn ghost" href={SIGN_UP}>
+              Build your own
+            </Link>
+          </div>
+          <div className="panel">
+            <TryColumns />
+          </div>
+        </section>
+
+        <section className="block row flip" aria-labelledby="call-title">
+          <div className="copy">
+            <h2 id="call-title">Call it from your app</h2>
             <p>
-              Sample requests come ready in JavaScript, cURL, Python, Java, Go,
-              PHP, Ruby and C#. Each answer has <code>status</code> and{" "}
-              <code>data</code>, or a <code>message</code> that says what to fix.
+              Copy a ready request in JavaScript, cURL, Python, Java, Go, PHP, Ruby
+              or C#. Each answer has <code>status</code> and <code>data</code>, or a{" "}
+              <code>message</code> that says what to fix.
             </p>
           </div>
-          <div className="work">
+          <div className="panel">
             <LandingSampleRequest url={url} />
           </div>
         </section>
 
-        <section className="piece-3" aria-labelledby="try-title">
-          <div className="work">
-            <TryColumns />
-          </div>
-          <h2 className="heading" id="try-title">
-            Choose from 47 datatypes
-          </h2>
-          <div className="action">
-            <p className="quiet">
-              The preview above runs in your browser. A real Mock API starts
-              with 20 sample records and can have up to 20 columns on the Free
-              plan.
+        <section className="block" aria-labelledby="endpoints-title">
+          <div className="head">
+            <h2 id="endpoints-title">Every Mock API answers these requests</h2>
+            <p>
+              Send <code>_page</code> and <code>_limit</code> together to get one
+              page at a time.
             </p>
-            <Link className="ts-button quiet-button" href={SIGN_UP}>
-              Build your own
-            </Link>
           </div>
+          <ol className="endpoints">
+            {ENDPOINTS.map(([method, path, description]) => (
+              <li key={method + path}>
+                <span className={`method ${method.toLowerCase()}`}>{method}</span>
+                <code>
+                  /{SAMPLE_ID}
+                  {path}
+                </code>
+                <span>{description}</span>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        <section className="piece-4" aria-labelledby="endpoints-title">
-          <h2 className="heading" id="endpoints-title">
-            Every Mock API answers these requests
-          </h2>
-          <div className="records">
-            <ol className="endpoints">
-              {ENDPOINTS.map(([method, path, description]) => (
-                <li key={method + path}>
-                  <span className="method">{method}</span>
-                  <code>
-                    /{SAMPLE_ID}
-                    {path}
-                  </code>
-                  <span>{description}</span>
-                </li>
-              ))}
-            </ol>
+        <section className="block row" aria-labelledby="writes-title">
+          <div className="copy">
+            <h2 id="writes-title">Changes are kept</h2>
+            <p>
+              POST, PUT, PATCH and DELETE change the records, and every later call
+              sees the change, the way a real backend would.
+            </p>
           </div>
-        </section>
-
-        <section className="piece-5" aria-labelledby="writes-title">
-          <div className="work">
-            <h2 id="writes-title" className="sr-only">
-              Changes are kept
-            </h2>
+          <div className="panel codes">
             <p className="code-label">You send</p>
-            <pre className="code" style={{ fontSize: "clamp(0.9375rem, 1.3vw, 1.25rem)" }}>
+            <pre className="code">
               <span className="line">PATCH /{SAMPLE_ID}/data/1</span>
               <span className="line changed">{'{ "is_admin": true }'}</span>
             </pre>
-            <p className="code-label" style={{ marginBlockStart: "1.5rem" }}>
+            <p className="code-label">
               Any later <code>GET /{SAMPLE_ID}/data/1</code> returns
             </p>
-            <pre className="code" style={{ fontSize: "clamp(0.9375rem, 1.3vw, 1.25rem)" }}>
+            <pre className="code">
               <span className="line">{"{"}</span>
               <span className="line">{'  "id": 1,'}</span>
               <span className="line">{'  "full_name": "Maya Patel",'}</span>
               <span className="line">{'  "email": "maya.patel@example.com",'}</span>
-              <span className="line">{'  "signed_up": "2026-03-14",'}</span>
               <span className="line changed">{'  "is_admin": true'}</span>
               <span className="line">{"}"}</span>
             </pre>
           </div>
-          <p className="context">
-            Changes are kept. POST, PUT, PATCH and DELETE change the records,
-            and every later call sees the change, the way a real backend would.
-          </p>
         </section>
 
-        <section className="piece-6" aria-labelledby="safe-title">
-          <h2 className="heading" id="safe-title">
-            Safe to call from your deployed site
-          </h2>
-          <div className="context">
+        <section className="block row flip" aria-labelledby="safe-title">
+          <div className="copy">
+            <h2 id="safe-title">Safe to call from your deployed site</h2>
             <p>
-              Each Mock API has one API Key and a list of Allowed Domains. A
-              call needs both. Use <code>*</code> to allow every website, and
-              regenerate the key to end the old one.
+              Each Mock API has one API Key and a list of Allowed Domains. A call
+              needs both. Use <code>*</code> to allow every website, and regenerate
+              the key to end the old one.
             </p>
           </div>
-          <div className="work caller">
-            <p className="status">
-              From <code>myapp.netlify.app</code>, an Allowed Domain:{" "}
-              <strong>200</strong>
+          <div className="panel codes">
+            <p className="code-label">
+              From <code>myapp.netlify.app</code>, an Allowed Domain{" "}
+              <strong className="ok">200</strong>
             </p>
-            <pre className="code">
-              {'{ "status": "success", "data": [ … ] }'}
-            </pre>
-          </div>
-          <div className="other caller">
-            <p className="status">
-              From any other website: <strong>403</strong>
+            <pre className="code">{'{ "status": "success", "data": [ … ] }'}</pre>
+            <p className="code-label">
+              From any other website <strong className="no">403</strong>
             </p>
-            <pre className="code" style={{ whiteSpace: "pre-wrap" }}>
+            <pre className="code wrap">
               {`{
   "status": "error",
   "message": "This Mock API doesn't accept requests from this domain. Its owner can add it to the Allowed Domains."
@@ -246,85 +359,61 @@ export function Landing() {
           </div>
         </section>
 
-        <section className="piece-7" id="plans" aria-labelledby="plans-title">
-          <div className="work" style={{ overflowX: "auto" }}>
-            <table className="plans">
-              <caption>
-                <h2 id="plans-title">Plans</h2>
-                <p>
-                  Columns and records count per Mock API. Paid plans aren&apos;t
-                  on sale yet, so every account starts on Free.
-                </p>
-              </caption>
-              <thead>
-                <tr>
-                  <td />
-                  {PLANS.map((plan) => (
-                    <th key={plan.name} scope="col">
-                      {plan.name}
-                      <span>{plan.price}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Mock APIs</th>
-                  {PLANS.map((plan) => (
-                    <td key={plan.name}>{plan.apis}</td>
-                  ))}
-                </tr>
-                <tr>
-                  <th scope="row">Columns</th>
-                  {PLANS.map((plan) => (
-                    <td key={plan.name}>{plan.columns}</td>
-                  ))}
-                </tr>
-                <tr>
-                  <th scope="row">Records</th>
-                  {PLANS.map((plan) => (
-                    <td key={plan.name}>{plan.records}</td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="piece-8" aria-labelledby="start-title">
-          <div className="context">
-            <h2 id="start-title">Make this Mock API for real</h2>
+        <section className="block" id="plans" aria-labelledby="plans-title">
+          <div className="head">
+            <h2 id="plans-title">Plans</h2>
             <p>
-              Sign up, add these four columns and copy the URL and API Key
-              into your app.
+              Columns and records count per Mock API. Paid plans aren&apos;t on sale
+              yet, so every account starts on Free.
             </p>
           </div>
-          <ul className="work recap" aria-label="The Columns from the top of the page">
-            {PAIR.filter(({ title }) => title).map(
-              ({ title, datatype, match }) => (
-                <li key={title} className={match ? "match" : undefined}>
-                  <span>{title}</span>
-                  <span>{datatype}</span>
-                </li>
-              )
-            )}
+          <ul className="plans">
+            {PLANS.map((plan, i) => (
+              <li key={plan.name} className={i === 0 ? "current" : undefined}>
+                <h3>{plan.name}</h3>
+                <p className="price">
+                  {plan.price}
+                  <span> a month</span>
+                </p>
+                <dl>
+                  <div>
+                    <dt>Mock APIs</dt>
+                    <dd>{plan.apis}</dd>
+                  </div>
+                  <div>
+                    <dt>Columns</dt>
+                    <dd>{plan.columns}</dd>
+                  </div>
+                  <div>
+                    <dt>Records</dt>
+                    <dd>{plan.records}</dd>
+                  </div>
+                </dl>
+                <p className="small">{plan.note}</p>
+              </li>
+            ))}
           </ul>
-          <div className="action">
-            <Link className="ts-button" href={SIGN_UP}>
-              <span>Create a Mock API</span>
+        </section>
+
+        <section className="closing" aria-labelledby="start-title">
+          <h2 id="start-title">Make your first Mock API</h2>
+          <p>Sign up, pick your columns and copy the URL and API Key into your app.</p>
+          <div className="actions">
+            <Link className="btn light" href={SIGN_UP}>
+              Create a Mock API
             </Link>
-            <Link href="/auth">I have an account</Link>
+            <Link className="btn ghost light" href="/auth">
+              I have an account
+            </Link>
           </div>
         </section>
-      </div>
+      </main>
 
       <footer className="footer">
         <span>
           <span aria-hidden="true">💥 </span>RestPad.io
         </span>
-        <span>
-          <Link href="/auth">Sign in</Link>
-        </span>
+        <Link href="/auth">Sign in</Link>
       </footer>
     </div>
   );
