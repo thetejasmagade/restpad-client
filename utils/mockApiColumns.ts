@@ -35,7 +35,8 @@ export const titleToKey = (title: string): string =>
     .join("_")
     .toLowerCase();
 
-const titleError = (title: string, allKeys: string[]): string | undefined => {
+/** Why a column title can't be used, or undefined when it can. */
+export const titleError = (title: string, allKeys: string[]): string | undefined => {
   if (!title.trim()) return "Enter a title.";
   const key = titleToKey(title);
   if (!key) return "Use at least one letter (A-Z) or digit.";

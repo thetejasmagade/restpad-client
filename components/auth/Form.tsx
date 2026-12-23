@@ -30,6 +30,10 @@ export const AuthForm = () => {
   });
 
   useEffect(() => {
+    // The landing page's "Create a Mock API" links here with ?mode=sign-up.
+    if (new URLSearchParams(location.search).get("mode") === "sign-up") {
+      setIsLogin(false);
+    }
     getUserFromSupabase();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps

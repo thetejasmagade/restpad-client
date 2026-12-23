@@ -41,3 +41,6 @@ next-env.d.ts
 
 # Impeccable engine binary (downloaded on first run)
 .claude/skills/impeccable/scripts/bin/
+
+# Screenshots and reports from the design-taste-frontend skill
+.taste-skill/
