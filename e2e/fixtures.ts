@@ -5,7 +5,7 @@ import {
   type Page,
 } from "@playwright/test";
 import { emptyDatabase } from "./database";
-import { APP_URL, FAKE_SUPABASE_URL, SERVICE_URL } from "./urls";
+import { APP_URL, CRON_URL, FAKE_SUPABASE_URL, SERVICE_URL } from "./urls";
 
 type Endpoint = "recover" | "verify" | "updateUser" | "signOutOthers";
 type Failure =
@@ -61,7 +61,7 @@ const blockOutsideRequests = (context: BrowserContext, blocked: string[]) =>
   context.route(
     (url) =>
       url.protocol.startsWith("http") &&
-      ![APP_URL, FAKE_SUPABASE_URL, SERVICE_URL].includes(url.origin),
+      ![APP_URL, FAKE_SUPABASE_URL, SERVICE_URL, CRON_URL].includes(url.origin),
     (route) => {
       blocked.push(route.request().url());
       return route.abort();
@@ -87,8 +87,8 @@ export const test = base.extend<{
     await use(fakeSupabase);
   },
 
-  // Fails a test whose pages call anything but the app, the fake and the Go
-  // service.
+  // Fails a test whose pages call anything but the app, the fake and the two
+  // services.
   blockedRequests: async ({ supabase }, use) => {
     const blocked: string[] = [];
     await use(blocked);

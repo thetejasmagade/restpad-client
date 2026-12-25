@@ -20,6 +20,16 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
+## Cron Jobs
+
+The Cron Jobs pages talk to a separate service, in `restpad-service/cron`. Set its address, ending in `/api/v1/`:
+
+```
+NEXT_PUBLIC_CRON_API_URL=http://127.0.0.1:8000/api/v1/
+```
+
+Without it, Cron Jobs show as coming soon and their pages can't load.
+
 ## Password reset setup
 
 Password reset emails are sent by Supabase and need this setup in the Supabase dashboard:
@@ -36,9 +46,9 @@ Password reset emails are sent by Supabase and need this setup in the Supabase d
 
 ## Browser tests
 
-The Playwright tests run this app against the real Go service and a throwaway Postgres database. Only Supabase is faked. They never use your `.env` settings.
+The Playwright tests run this app against the real Go service, the real Cron Jobs service and a throwaway Postgres database. Only Supabase is faked. They never use your `.env` settings.
 
-You need Docker running, Go installed, and `restpad-service` checked out next to this repo. Then:
+You need Docker running, Go installed, and `restpad-service` checked out next to this repo, with the Cron Jobs service's packages installed (see `restpad-service/cron/README.md`: its `.venv` is used if there is one, otherwise `python3`, or set `CRON_PYTHON`). Then:
 
 ```bash
 npx playwright install chromium   # first time only
@@ -46,7 +56,7 @@ npm run test:e2e
 npm run test:e2e -- first-login   # only the matching files
 ```
 
-The tests use ports 3100 to 3103. To run two checkouts at once, give one of them a different first port with `E2E_PORT`:
+The tests use ports 3100 to 3104. To run two checkouts at once, give one of them a different first port with `E2E_PORT`:
 
 ```bash
 E2E_PORT=3300 npm run test:e2e              # bash

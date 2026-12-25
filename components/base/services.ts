@@ -28,16 +28,18 @@ export const SERVICES: Service[] = [
     href: "/app/mock-apis",
   },
   {
-    id: "object-storage",
-    name: "Object Storage",
-    description: "Store and serve files from buckets, with keys like S3.",
-    icon: HardDrive,
-  },
-  {
     id: "cron-jobs",
     name: "Cron Jobs",
     description: "Call a URL on a schedule you set.",
     icon: Clock,
+    // Live once the Cron Jobs service is deployed and the app knows its address.
+    href: process.env.NEXT_PUBLIC_CRON_API_URL ? "/app/cron-jobs" : undefined,
+  },
+  {
+    id: "object-storage",
+    name: "Object Storage",
+    description: "Store and serve files from buckets, with keys like S3.",
+    icon: HardDrive,
   },
   {
     id: "load-balancer",

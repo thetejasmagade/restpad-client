@@ -43,7 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # The tests build the Go service from ../restpad-service.
+      # The tests build the Go service from ../restpad-service, and run its
+      # Cron Jobs service from ../restpad-service/cron.
       - uses: actions/checkout@v4
         with:
           path: restpad-client
@@ -71,6 +72,13 @@ jobs:
         with:
           go-version: stable
           cache-dependency-path: restpad-service/go.sum
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: restpad-service/cron/.python-version
+          cache: pip
+          cache-dependency-path: restpad-service/cron/requirements.txt
+      # Found as python3 by e2e/cron-service.ts.
+      - run: pip install -r restpad-service/cron/requirements.txt
       - uses: actions/setup-node@v4
         with:
           node-version: 22

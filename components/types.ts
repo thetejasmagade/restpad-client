@@ -88,3 +88,59 @@ export interface PasswordResetPanelProps {
 export interface ResetPasswordFormProps {
     tokenHash: string;
 }
+
+export type CronMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+
+/** What an owner sets on a Cron Job. */
+export interface CronJobInput {
+    name: string;
+    url: string;
+    method: CronMethod;
+    headers: Record<string, string>;
+    /** Only for POST, PUT, PATCH and DELETE. */
+    body: string | null;
+    /** A 5-field cron expression, read in `timezone`. */
+    schedule: string;
+    /** An IANA name, such as Asia/Kolkata. */
+    timezone: string;
+    enabled: boolean;
+}
+
+/** One call a Cron Job made, as the Cron Jobs service returns it. */
+export interface CronRun {
+    id: number;
+    job_id: string;
+    trigger: "schedule" | "manual";
+    scheduled_for: string;
+    started_at: string;
+    /** null while the call is going on. */
+    finished_at: string | null;
+    status_code: number | null;
+    /** A 2xx answer came back. null while going on. */
+    ok: boolean | null;
+    duration_ms: number | null;
+    /** Why it failed, in plain words. */
+    error: string | null;
+    /** The start of the answer's body. */
+    response: string | null;
+    /** Started more than a minute after its time, such as after the service slept. */
+    late: boolean;
+}
+
+/** A Cron Job as the Cron Jobs service returns it. */
+export interface CronJob extends CronJobInput {
+    id: string;
+    /** null while paused. */
+    next_run_at: string | null;
+    created_at: string;
+    updated_at: string;
+    last_run: CronRun | null;
+}
+
+/** What the person's plan allows for Cron Jobs. */
+export interface CronLimits {
+    plan: "FREE" | "STARTER" | "PREMIUM";
+    jobs: number;
+    min_interval_minutes: number;
+    used: number;
+}

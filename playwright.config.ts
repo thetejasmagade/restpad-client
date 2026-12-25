@@ -1,10 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 import { JWT_SECRET } from "./e2e/go-service";
-import { APP_URL, FAKE_SUPABASE_URL, SERVICE_URL } from "./e2e/urls";
+import { APP_URL, CRON_URL, FAKE_SUPABASE_URL, SERVICE_URL } from "./e2e/urls";
 
 export default defineConfig({
   testDir: "./e2e",
-  globalSetup: ["./e2e/go-service.ts", "./e2e/warm-up.ts"],
+  // In order: the Cron Jobs service uses the database the Go service starts.
+  globalSetup: ["./e2e/go-service.ts", "./e2e/cron-service.ts", "./e2e/warm-up.ts"],
   // Every test resets the one fake Supabase and database, so they can't overlap.
   workers: 1,
   timeout: 60_000,
@@ -43,6 +44,7 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_URL: FAKE_SUPABASE_URL,
         NEXT_PUBLIC_SUPABASE_ANON_KEY: "fake-anon-key",
         NEXT_PUBLIC_SERVER_API_URL: `${SERVICE_URL}/app/api/v1/`,
+        NEXT_PUBLIC_CRON_API_URL: `${CRON_URL}/api/v1/`,
         // Sharing .next with a developer's server would mix code compiled for
         // the fake with code compiled for the real project.
         NEXT_DIST_DIR: ".next-e2e",

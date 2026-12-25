@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
   Braces,
+  Clock,
   LayoutDashboard,
   BarChart3,
   Boxes,
@@ -33,6 +34,12 @@ const PAGES: Entry[] = [
   { value: "all services", label: "All services", icon: Boxes, href: "/app/services" },
   { value: "mock apis list", label: "Mock APIs", icon: Braces, href: "/app/mock-apis" },
   { value: "new mock api api builder create generate", label: "New Mock API", hint: "API Builder", icon: Plus, href: "/app/mock-apis/new" },
+  ...(process.env.NEXT_PUBLIC_CRON_API_URL
+    ? [
+        { value: "cron jobs schedule scheduled tasks timer ping", label: "Cron Jobs", icon: Clock, href: "/app/cron-jobs" },
+        { value: "new cron job schedule create", label: "New Cron Job", icon: Plus, href: "/app/cron-jobs/new" },
+      ]
+    : []),
   { value: "usage calls requests traffic errors limits records", label: "Usage", hint: "Calls per day", icon: BarChart3, href: "/app/usage" },
   { value: "billing plans pricing upgrade free starter premium limits", label: "Billing", hint: "Plans", icon: CreditCard, href: "/app/billing" },
   { value: "profile settings password sign out account plan usage", label: "Profile and settings", icon: Settings, href: "/app/settings" },

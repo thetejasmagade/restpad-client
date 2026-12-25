@@ -53,14 +53,13 @@ test("the sidebar groups services and marks the current page", async ({
   const services = nav.getByRole("list", { name: "Services" });
   await expect(services.getByRole("listitem")).toHaveText([
     "Mock APIs",
+    "Cron Jobs",
     /Object Storage/,
-    /Cron Jobs/,
     /Load Balancer/,
   ]);
   // Planned pages are not links yet.
   for (const name of [
     "Object Storage",
-    "Cron Jobs",
     "Load Balancer",
     "Team",
     "Support",
@@ -86,7 +85,10 @@ test("All services lists every service and opens the live ones", async ({
   await expect(page).toHaveURL("/app/services");
   const list = page.getByRole("main").getByRole("listitem");
   await expect(list).toHaveCount(4);
-  await expect(list.filter({ hasText: "Cron Jobs" })).toContainText(
+  await expect(list.filter({ hasText: "Object Storage" })).toContainText(
+    "Coming soon"
+  );
+  await expect(list.filter({ hasText: "Cron Jobs" })).not.toContainText(
     "Coming soon"
   );
   await page.getByRole("link", { name: "Open Mock APIs" }).click();
