@@ -76,6 +76,8 @@ test("creates a Cron Job from a preset, within the plan's limit", async ({ page 
   await expect(page.getByRole("heading", { name: "Nightly report" })).toBeVisible();
   await expect(page).toHaveURL(/\/app\/cron-jobs\/[0-9a-z]{10}$/);
   await expect(page.getByText("0 9 * * * · Asia/Kolkata")).toBeVisible();
+  // The next run, in the browser's zone and in the job's.
+  await expect(page.getByText(/^Your time\. In Asia\/Kolkata: .* 09:00$/)).toBeVisible();
   await expect(page.getByText("No runs yet.")).toBeVisible();
 
   const { body } = await cron("GET", "jobs");

@@ -14,7 +14,7 @@ import {
   runCronJob,
   updateCronJob,
 } from "@/utils/cronJobs";
-import { describeSchedule, formatTime, relativeTime } from "@/utils/cronSchedule";
+import { describeSchedule, formatTime, localTimezone, relativeTime } from "@/utils/cronSchedule";
 import { JobBadge, RunBadge, runSummary } from "./RunStatus";
 
 const Fact = ({ term, children }: { term: string; children: React.ReactNode }) => (
@@ -231,6 +231,11 @@ export const CronJobDetails = ({ id }: { id: string }) => {
             <>
               {formatTime(job.next_run_at)}{" "}
               <span className="text-slate-500">({relativeTime(job.next_run_at)})</span>
+              {job.timezone !== localTimezone() && (
+                <span className="mt-1 block text-xs text-slate-500">
+                  Your time. In {job.timezone}: {formatTime(job.next_run_at, job.timezone)}
+                </span>
+              )}
             </>
           ) : (
             "None while paused"

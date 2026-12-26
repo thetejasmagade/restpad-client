@@ -58,8 +58,9 @@ export const timezones = (): string[] => {
   return ["UTC", ...Array.from(zones).sort()];
 };
 
-/** For example "Dec 25, 16:45" in the person's own time, with the year if it isn't this one. */
-export const formatTime = (iso: string): string => {
+/** For example "Dec 25, 16:45", in the person's own time unless another
+ * zone is given, with the year if it isn't this one. */
+export const formatTime = (iso: string, timeZone?: string): string => {
   const date = new Date(iso);
   const sameYear = date.getFullYear() === new Date().getFullYear();
   return date.toLocaleString(undefined, {
@@ -69,6 +70,7 @@ export const formatTime = (iso: string): string => {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
+    timeZone,
   });
 };
 

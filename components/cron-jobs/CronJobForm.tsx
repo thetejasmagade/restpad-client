@@ -265,7 +265,7 @@ export const CronJobForm = ({ job, limits, ...props }: Props) => {
               </p>
               {next.runs.length > 0 && (
                 <p className="mt-1 text-slate-600">
-                  Next runs, in your time: {next.runs.map(formatTime).join(" · ")}
+                  Next runs, in your time: {next.runs.map((run) => formatTime(run)).join(" · ")}
                 </p>
               )}
             </>
