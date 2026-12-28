@@ -66,7 +66,7 @@ export const CronJobList = () => {
   const full = !!jobs && !!limits && jobs.length >= limits.jobs;
 
   return (
-    <section className="max-w-5xl">
+    <section>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">Your Cron Jobs</h1>

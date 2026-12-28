@@ -17,6 +17,18 @@ const serviceOrigin = (): string => {
 
 const SIGN_UP = "/auth?mode=sign-up";
 
+/** Cron Jobs are live once the app knows the Cron Jobs service's address,
+ * the same switch the app's own menu uses. Until then they're planned. */
+const CRON_LIVE = !!process.env.NEXT_PUBLIC_CRON_API_URL;
+
+/** A made-up run history, drawn like the app's job page. */
+const SAMPLE_RUNS = [
+  { time: "09:30", ok: true, result: "200 in 142 ms", how: "On schedule" },
+  { time: "09:22", ok: true, result: "200 in 156 ms", how: "Run by hand" },
+  { time: "09:15", ok: false, result: "503 in 2,310 ms", how: "On schedule" },
+  { time: "09:00", ok: true, result: "200 in 131 ms", how: "On schedule" },
+];
+
 const COLUMNS: [string, string][] = [
   ["full_name", "Full name"],
   ["email", "Email"],
@@ -65,9 +77,9 @@ const ENDPOINTS: [string, string, string][] = [
 ];
 
 const PLANS = [
-  { name: "Free", price: "$0", apis: "5", columns: "20", records: "1,000", note: "Every account starts here." },
-  { name: "Starter", price: "$5", apis: "25", columns: "50", records: "10,000", note: "Not on sale yet." },
-  { name: "Premium", price: "$15", apis: "100", columns: "100", records: "100,000", note: "Not on sale yet." },
+  { name: "Free", price: "$0", apis: "5", columns: "20", records: "1,000", jobs: "3", every: "15 minutes", note: "Every account starts here." },
+  { name: "Starter", price: "$5", apis: "25", columns: "50", records: "10,000", jobs: "25", every: "5 minutes", note: "Not on sale yet." },
+  { name: "Premium", price: "$15", apis: "100", columns: "100", records: "100,000", jobs: "100", every: "minute", note: "Not on sale yet." },
 ];
 
 /** A drawing of the app's Mock API page, not a screenshot. */
@@ -186,14 +198,23 @@ export function Landing() {
       <main>
         <section className="hero" aria-labelledby="landing-title">
           <p className="tag">
-            <b>Live</b> Mock APIs · Storage, Cron and Load Balancer planned
+            {CRON_LIVE ? (
+              <>
+                <b>Live</b> Mock APIs and Cron Jobs · Storage and Load Balancer planned
+              </>
+            ) : (
+              <>
+                <b>Live</b> Mock APIs · Storage, Cron and Load Balancer planned
+              </>
+            )}
           </p>
           <h1 id="landing-title">
             One account for your project&apos;s <span>backend</span>
           </h1>
           <p className="lede">
-            Start with Mock APIs: pick columns and call a hosted REST API with an
-            API Key. Storage, cron jobs and load balancing are on the way.
+            {CRON_LIVE
+              ? "Pick columns and call a hosted REST API with an API Key, and let Cron Jobs call your URLs on a schedule. Storage and load balancing are on the way."
+              : "Start with Mock APIs: pick columns and call a hosted REST API with an API Key. Storage, cron jobs and load balancing are on the way."}
           </p>
           <div className="actions">
             <Link className="btn" href={SIGN_UP}>
@@ -203,7 +224,11 @@ export function Landing() {
               See the services
             </a>
           </div>
-          <p className="small">Free plan: 5 Mock APIs, 1,000 records each.</p>
+          <p className="small">
+            {CRON_LIVE
+              ? "Free plan: 5 Mock APIs with 1,000 records each, and 3 Cron Jobs."
+              : "Free plan: 5 Mock APIs, 1,000 records each."}
+          </p>
         </section>
 
         <AppPreview url={url} />
@@ -227,8 +252,9 @@ export function Landing() {
           <div className="head">
             <h2 id="services-title">Services on one account</h2>
             <p>
-              Each service runs under the same account and sign-in. Mock APIs work
-              today. The others are planned and can&apos;t be used yet.
+              Each service runs under the same account and sign-in.{" "}
+              {CRON_LIVE ? "Mock APIs and Cron Jobs work" : "Mock APIs work"} today.
+              The others are planned and can&apos;t be used yet.
             </p>
           </div>
           <ul className="services">
@@ -360,6 +386,47 @@ export function Landing() {
           </div>
         </section>
 
+        {CRON_LIVE && (
+          <section className="block row" id="cron-jobs" aria-labelledby="cron-title">
+            <div className="copy">
+              <h2 id="cron-title">Call your URLs on a schedule</h2>
+              <p>
+                A Cron Job calls a URL for you, such as every hour or each Monday
+                at 9:00 in your time zone. Pick a schedule or write a cron
+                expression, and see each answer in the run history.
+              </p>
+              <p className="small">
+                A run succeeds when a 2xx answer comes back within 10 seconds.
+                Only public addresses can be called, and redirects aren&apos;t
+                followed. Run one by hand any time.
+              </p>
+              <Link className="btn ghost" href={SIGN_UP}>
+                Create a Cron Job
+              </Link>
+            </div>
+            <div className="panel codes">
+              <p className="code-label">Example: keep a server awake every 15 minutes</p>
+              <pre className="code">
+                <span className="line">GET https://api.example.com/health</span>
+                <span className="line changed">*/15 * * * *{"  "}Asia/Kolkata</span>
+              </pre>
+              <p className="code-label">Its run history</p>
+              <ol className="runs" aria-label="Example run history">
+                {SAMPLE_RUNS.map((run) => (
+                  <li key={run.time}>
+                    <time>{run.time}</time>
+                    <strong className={run.ok ? "ok" : "no"}>{run.ok ? "Succeeded" : "Failed"}</strong>
+                    <span>
+                      {run.result}
+                      <span className="how"> · {run.how}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )}
+
         <section className="block" id="plans" aria-labelledby="plans-title">
           <div className="head">
             <h2 id="plans-title">Plans</h2>
@@ -389,6 +456,18 @@ export function Landing() {
                     <dt>Records</dt>
                     <dd>{plan.records}</dd>
                   </div>
+                  {CRON_LIVE && (
+                    <>
+                      <div>
+                        <dt>Cron Jobs</dt>
+                        <dd>{plan.jobs}</dd>
+                      </div>
+                      <div>
+                        <dt>Runs at most every</dt>
+                        <dd>{plan.every}</dd>
+                      </div>
+                    </>
+                  )}
                 </dl>
                 <p className="small">{plan.note}</p>
               </li>
