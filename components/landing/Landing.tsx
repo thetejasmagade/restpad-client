@@ -91,7 +91,8 @@ function AppPreview({ url }: { url: string }) {
           <div>All services</div>
           <small>Services</small>
           {SERVICES.map(({ id, name, href }) => (
-            <div key={id} className={href ? "on" : undefined}>
+            // The page in the picture.
+            <div key={id} className={id === "mock-apis" ? "on" : undefined}>
               {name}
               {!href && <em>Soon</em>}
             </div>

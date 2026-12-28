@@ -57,13 +57,18 @@ export class RefusedError extends Error {
 }
 
 /** Rejects with a message that can be shown to the user: the service's own
- * whenever it sent one. */
-export const apiHandler = async (url: string, options = {}) => {
+ * whenever it sent one. `base` is restpad-service unless another is given,
+ * such as the Cron Jobs service. */
+export const apiHandler = async (
+    url: string,
+    options = {},
+    base = process.env.NEXT_PUBLIC_SERVER_API_URL
+) => {
     const session = await supabase.auth.getSession();
 
     let response: Response;
     try {
-        response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_API_URL + url}`, {
+        response = await fetch(`${base + url}`, {
             headers: {
                 Authorization: "Bearer " + session.data.session?.access_token,
                 "Content-Type": "application/json",

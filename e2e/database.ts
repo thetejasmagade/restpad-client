@@ -43,6 +43,14 @@ const waitUntilReady = async () => {
   }
 };
 
+/** Runs every script in `scriptsDir`, by name. */
+export const runScripts = (scriptsDir: string) => {
+  const scripts = readdirSync(scriptsDir).filter((f) => f.endsWith(".sql"));
+  for (const script of scripts.sort()) {
+    runSql(readFileSync(path.join(scriptsDir, script), "utf8"));
+  }
+};
+
 /** Starts an empty Postgres and runs every script in `scriptsDir`, by name. */
 export const startDatabase = async (scriptsDir: string) => {
   // A run that was killed leaves its container behind.
@@ -60,14 +68,11 @@ export const startDatabase = async (scriptsDir: string) => {
     "postgres:16-alpine",
   ]);
   await waitUntilReady();
-
-  const scripts = readdirSync(scriptsDir).filter((f) => f.endsWith(".sql"));
-  for (const script of scripts.sort()) {
-    runSql(readFileSync(path.join(scriptsDir, script), "utf8"));
-  }
+  runScripts(scriptsDir);
 };
 
-/** Finds the tables itself, so new ones are emptied too. */
+/** Finds the tables itself, so new ones are emptied too. Both services' tables:
+ * restpad-service's in public, the Cron Jobs service's in cron. */
 export const emptyDatabase = () =>
   runSql(`
     DO $$
@@ -75,7 +80,7 @@ export const emptyDatabase = () =>
       tables text;
     BEGIN
       SELECT string_agg(format('%I.%I', schemaname, tablename), ', ')
-        INTO tables FROM pg_tables WHERE schemaname = 'public';
+        INTO tables FROM pg_tables WHERE schemaname IN ('public', 'cron');
       IF tables IS NOT NULL THEN
         EXECUTE 'TRUNCATE ' || tables || ' RESTART IDENTITY CASCADE';
       END IF;
@@ -103,3 +108,25 @@ export const setPlan = (token: string, plan: "FREE" | "STARTER" | "PREMIUM") => 
     ON CONFLICT (user_id) DO UPDATE SET plan = EXCLUDED.plan;
   `);
 };
+
+/** Records a finished run of a Cron Job, as if the scheduler had made the
+ * call `minutesAgo` minutes ago. The tests can't reach the internet. */
+export const addRun = (
+  jobId: string,
+  run: { minutesAgo: number; statusCode: number | null; error?: string; response?: string; lateBy?: number }
+) =>
+  runSql(`
+    INSERT INTO cron.runs (job_id, trigger, scheduled_for, started_at, finished_at,
+                           status_code, ok, duration_ms, error, response)
+    VALUES (
+      '${jobId}', 'schedule',
+      now() - interval '${run.minutesAgo + (run.lateBy ?? 0)} minutes',
+      now() - interval '${run.minutesAgo} minutes',
+      now() - interval '${run.minutesAgo} minutes' + interval '120 milliseconds',
+      ${run.statusCode ?? "NULL"},
+      ${run.statusCode !== null && run.statusCode >= 200 && run.statusCode < 300},
+      120,
+      ${run.error ? `'${run.error.replace(/'/g, "''")}'` : "NULL"},
+      ${run.response ? `'${run.response.replace(/'/g, "''")}'` : "NULL"}
+    );
+  `);
