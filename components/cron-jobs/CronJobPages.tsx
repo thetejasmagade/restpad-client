@@ -20,7 +20,7 @@ const Back = ({ href, label }: { href: string; label: string }) => (
 );
 
 const Failed = ({ message, retry }: { message: string; retry?: () => void }) => (
-  <div role="alert" className="max-w-2xl rounded-lg border border-red-200 bg-red-50 p-4">
+  <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4">
     <p className="text-sm text-red-700">{message}</p>
     {retry && (
       <Button type="button" variant="outline" size="sm" className="mt-3" onClick={retry}>
@@ -35,7 +35,7 @@ const Loading = ({ label }: { label: string }) => (
     <p role="status" className="sr-only">
       {label}
     </p>
-    <div aria-hidden className="h-96 max-w-2xl animate-pulse rounded-lg border border-slate-200 bg-slate-50" />
+    <div aria-hidden className="h-96 animate-pulse rounded-lg border border-slate-200 bg-slate-50" />
   </>
 );
 

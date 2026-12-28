@@ -142,7 +142,7 @@ export const CronJobDetails = ({ id }: { id: string }) => {
   if (error) {
     const missing = error.startsWith("There is no Cron Job");
     return (
-      <section className="max-w-4xl">
+      <section>
         {back}
         <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4">
           <p className="text-sm text-red-700">{error}</p>
@@ -158,7 +158,7 @@ export const CronJobDetails = ({ id }: { id: string }) => {
 
   if (!job || !runs) {
     return (
-      <section className="max-w-4xl">
+      <section>
         {back}
         <p role="status" className="sr-only">
           Loading the Cron Job...
@@ -169,7 +169,7 @@ export const CronJobDetails = ({ id }: { id: string }) => {
   }
 
   return (
-    <section className="max-w-4xl">
+    <section>
       {back}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
@@ -209,7 +209,7 @@ export const CronJobDetails = ({ id }: { id: string }) => {
         </div>
       </div>
 
-      <dl className="grid gap-5 rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2">
+      <dl className="grid gap-5 rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 xl:grid-cols-4">
         <Fact term="Request">
           <span className="font-mono">
             <span className="text-slate-500">{job.method}</span> {job.url}
