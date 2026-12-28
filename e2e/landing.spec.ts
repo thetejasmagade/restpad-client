@@ -50,3 +50,22 @@ test("the sample request switches language", async ({ page }) => {
   await page.getByText("cURL", { exact: true }).click();
   await expect(page.getByLabel("cURL request")).toContainText('-H "x-api-key: YOUR_API_KEY"');
 });
+
+test("shows Cron Jobs as live once the app knows the service", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Mock APIs and Cron Jobs · Storage and Load Balancer planned")).toBeVisible();
+
+  const services = page.locator("#services li");
+  await expect(services.filter({ hasText: "Cron Jobs" }).getByRole("link", { name: "Live now, start free" })).toBeVisible();
+  await expect(services.filter({ hasText: "Object Storage" })).toContainText("Planned");
+
+  const cron = page.getByRole("region", { name: "Call your URLs on a schedule" });
+  await expect(cron.getByRole("list", { name: "Example run history" }).getByRole("listitem")).toHaveCount(4);
+
+  const free = page.locator("#plans li").filter({ hasText: "Free" });
+  await expect(free).toContainText("Cron Jobs3");
+  await expect(free).toContainText("Runs at most every15 minutes");
+
+  await cron.getByRole("link", { name: "Create a Cron Job" }).click();
+  await expect(page).toHaveURL(/\/auth\?mode=sign-up$/);
+});
